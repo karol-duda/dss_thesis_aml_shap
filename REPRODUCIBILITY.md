@@ -42,19 +42,20 @@ Runtime → Change runtime type → A100 GPU.
 ```
 dss_thesis_aml_shap/
 ├── notebooks/
-│   ├── 01_sprint1_eda.ipynb               EDA & dataset profiling (Sprint 1)
-│   ├── 02_sprint3_baseline_model.ipynb    Baseline XGBoost (Sprint 3)
-│   ├── 03_sprint4_stability_mvp.ipynb     N=10 stability experiment (Sprint 4 MVP)
-│   ├── 04_sprint4b_advanced_refined.ipynb N=30 full 2×2 matrix (Sprint 4b) ← main experiment
-│   ├── 05_sprint5_ethics.ipynb            Error stratification & fairness (Sprint 5)
-│   └── 06_sprint6_codebase.ipynb          Reproducibility audit (Sprint 6)
+│   ├── 01_sprint1_eda.ipynb               EDA + feature engineering → parquet
+│   ├── 02_sprint3_baseline_model.ipynb    Study 1: model ladder (75/25 split)
+│   ├── 03_sprint4_stability_mvp.ipynb     Pilot N=10 stability run (superseded)
+│   ├── 04_sprint4b_advanced_refined.ipynb Study 2: N=30, full 2×2 matrix ← main experiment
+│   ├── 05_sprint5_ethics.ipynb            Study 1: subgroup error analysis
+│   └── 06_sprint6_codebase.ipynb          Code audit & unit tests
 ├── src/
 │   ├── data_prep.py    Data loading & 4-way temporal split
 │   ├── eval.py         Model evaluation (PR-AUC, ROC-AUC, F1, confusion matrix)
 │   ├── train.py        XGBoost training with checkpoint/resume support
 │   └── stability.py    SHAP stability metrics (Jaccard, Spearman) + unit tests
 ├── docs/
-│   └── sprint2_methodology.md    Methodology design document
+│   ├── KNOWN_ISSUES.md           Post-hoc audit: errors, limitations, gaps
+│   └── sprint2_methodology.md    Early methodology design (historical)
 ├── data/
 │   ├── raw/            Original Kaggle files (not tracked by git)
 │   └── processed/      Engineered parquet artefacts (not tracked by git)
@@ -78,7 +79,19 @@ Google Drive with the prefix `s4r_`. If artefacts already exist on Drive:
    populates all in-memory variables. No retraining required.
 4. Skip directly to any analysis cell (RQ1, RQ2, RQ3, RQ3b, Section 10 summary).
 
-### 3.2 Full replication (from scratch)
+> **Numbering note:** the notebooks use the sprint-era labels RQ1/RQ2/RQ3/RQ3b.
+> In the final thesis these are RQ2/RQ3/RQ4 (RQ4 covers both RQ3 and RQ3b);
+> RQ1 in the thesis is the Study 1 model comparison.
+
+### 3.2 Study 1 — model comparison
+
+Run `02_sprint3_baseline_model.ipynb` after Sprint 1. It uses a separate
+75/25 chronological split (not the 4-way split below). Early stopping,
+threshold selection and reporting all use the 25% holdout; see
+`docs/KNOWN_ISSUES.md` (A1). Subgroup analysis: `05_sprint5_ethics.ipynb`,
+which loads the Study 2 reference-model predictions from Drive.
+
+### 3.3 Study 2 — full replication (from scratch)
 
 > **Warning:** Training 60 models (30 seeds × 2 conditions, N=5,000 estimators each)
 > takes approximately **6–8 hours on an A100 GPU**. Checkpoint files are written after
@@ -98,12 +111,12 @@ Google Drive with the prefix `s4r_`. If artefacts already exist on Drive:
 
 | Decision | Choice | Rationale |
 |---|---|---|
-| Train/Val/Test/SHAP split | 65 / 15 / 12 / 8 % | Temporal; Val used only for early stopping |
+| Train/Val/Test/SHAP split | 65 / 15 / 12 / 8 % | Temporal. Val is used for early stopping; the F1 threshold is selected on Test (see KNOWN_ISSUES A1) |
 | Primary metric | PR-AUC | ROC-AUC misleading at 3.5% fraud rate |
 | SHAP subsample | 10,000 obs (fixed seed=42) | Stratified; fixed across all 60 models |
-| N seeds | 30 → C(30,2) = 435 pairs | Publication-grade statistical power |
+| N seeds | 30 → C(30,2) = 435 pairs | Pairs are not independent (30 models); tests are descriptive |
 | n_estimators | 5,000 | Reference model hit 2,996/3,000 at n=3,000 |
-| scale_pos_weight | 27.46 = 427,342 / 15,563 | Exact neg/pos ratio in Train partition |
+| scale_pos_weight | 27.46 = 427,342 / 15,563 | Neg/pos ratio of the Study 1 75% training split (≈ 28.2 on the 65% Train partition); see KNOWN_ISSUES A7 |
 | Stability metrics | Jaccard @ k=5/10/20 + Spearman ρ | Top-k relevant to compliance reporting |
 | Artefact prefix | `s4r_` (Sprint 4 refined) | Preserves original `s4_` artefacts |
 
@@ -153,7 +166,7 @@ After running the full pipeline, the Section 10 summary cell in
 |---|---|
 | Reference PR-AUC (Test, seed=42, n=5000) | 0.5636 |
 | Condition A Jaccard k=5 (435 pairs) | 0.6922 ± 0.1854 |
-| Condition B Jaccard k=5 (435 pairs) | 0.8651 ± 0.1207 |
+| Condition B Jaccard k=5 (435 pairs) | 0.8651 ± 0.1638 |
 | SPW + Ensemble B Jaccard k=5 | 0.9111 |
 | k=20 reversal (B − A) | −0.0305 (p < 0.001) |
 
@@ -176,15 +189,7 @@ reversed rankings), `compute_stability` (output shape and values), and
 
 ## 9. Version Control
 
-Major milestones are tagged in git:
-
-| Sprint | Description |
-|---|---|
-| Sprint 1 | EDA & dataset profiling |
-| Sprint 3 | Baseline XGBoost model |
-| Sprint 4 | N=10 stability MVP |
-| Sprint 4b | N=30 refined + full 2×2 matrix |
-| Sprint 5 | Ethics & fairness analysis |
-| Sprint 6 | Codebase audit & reproducibility |
+The development history is in the git log (one commit per course sprint).
+No release tags are defined.
 
 Repository: `https://github.com/karol-duda/dss_thesis_aml_shap`

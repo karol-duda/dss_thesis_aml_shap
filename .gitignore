@@ -34,3 +34,7 @@ env/
 .DS_Store
 Thumbs.db
 *.swp
+
+# ── Private / personal files (never commit) ─────────────────────────────────
+Karol_Duda_CV*.pdf
+sciaga_seminarium.docx

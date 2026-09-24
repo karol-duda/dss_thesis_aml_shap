@@ -1,3 +1,8 @@
+> **Historical document.** Written in Sprint 2, before the experiments. Several plans
+> here changed (N=30 seeds instead of 10, a 4-way split instead of 75/25, XGBoost only).
+> The final design is in the thesis and the [README](../README.md); known weaknesses are in
+> [KNOWN_ISSUES.md](KNOWN_ISSUES.md). The model was a research model and was never deployed.
+
 # Sprint 2: Refined Methodology and Experimental Design
 **Author:** Karol Duda  
 **Project:** Measuring and Controlling SHAP Explanation Instability in High-Stakes AML Systems  
