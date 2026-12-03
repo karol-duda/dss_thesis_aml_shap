@@ -18,7 +18,7 @@ def replicate_seeds(r: int, m: int, base: int) -> list[int]:
     return list(range(base + r * m, base + (r + 1) * m))
 
 
-def run_replicates(method: Method, data: DataSplits, n_rep: int, seed_base: int) -> dict:
+def run_replicates(method: Method, data: DataSplits, n_rep: int, seed_base: int, log=None) -> dict:
     feats = data.features
     X_tr = data.train[0]
     X_val, y_val = data.val
@@ -30,6 +30,8 @@ def run_replicates(method: Method, data: DataSplits, n_rep: int, seed_base: int)
         t0 = time.perf_counter()
         out = method.fit_explain(data, seeds)
         fit_s = time.perf_counter() - t0
+        if log:
+            log(f"  replicate {r + 1}/{n_rep} done in {fit_s:.0f}s")
         if out.local_attr.shape != (len(data.explain[0]), len(feats)):
             raise ValueError(f"local_attr has shape {out.local_attr.shape}")
         imp = M.global_importance(out.local_attr, feats)

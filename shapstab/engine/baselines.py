@@ -170,19 +170,28 @@ class DASH(Method):
             imps[i] = np.array([g.get(f, 0.0) for f in data.features])
         selected = _maxmin(imps, {i: scores[i] for i in kept}, K, delta)
 
+        explainer = self.params.get("explainer", "interventional")
         bg = X_ex.iloc[:n_bg]
         phis, bases = [], []
         for i in selected:
-            ex = shap.TreeExplainer(models[i], data=bg, feature_perturbation="interventional",
-                                    model_output="raw")
-            phis.append(np.asarray(ex.shap_values(X_ex, check_additivity=False), dtype=np.float64))
-            bases.append(float(np.ravel(ex.expected_value)[0]))
+            if explainer == "interventional":
+                ex = shap.TreeExplainer(models[i], data=bg, feature_perturbation="interventional",
+                                        model_output="raw")
+                phis.append(np.asarray(ex.shap_values(X_ex, check_additivity=False), dtype=np.float64))
+                bases.append(np.full(len(X_ex), float(np.ravel(ex.expected_value)[0])))
+            elif explainer == "path":
+                # control (v0.3.1): same path-dependent TreeSHAP as the baselines
+                contrib = models[i].predict(xgb.DMatrix(X_ex), pred_contribs=True).astype(np.float64)
+                phis.append(contrib[:, :-1])
+                bases.append(contrib[:, -1])
+            else:
+                raise ValueError(f"unknown explainer {explainer!r}")
         sel = [models[i] for i in selected]
 
         def predict_proba(X):
             return _sigmoid(np.mean([_bmargin(b, X) for b in sel], axis=0))
 
-        return ReplicateOutput(np.mean(phis, axis=0), float(np.mean(bases)), predict_proba,
+        return ReplicateOutput(np.mean(phis, axis=0), np.mean(bases, axis=0), predict_proba,
                                info={"n_kept": len(kept), "n_selected": len(selected)})
 
 

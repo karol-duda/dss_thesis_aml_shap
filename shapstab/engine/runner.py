@@ -53,7 +53,8 @@ def run(method_name: str, params: dict, split: str = "dev", n_rep: int = C.N_REP
     else:
         log(f"[{split}] candidate {cand.spec()} x {n_rep} replicates ...")
         # candidate seeds start after the baseline's so the two never share models
-        cand_res = E.run_replicates(cand, data, n_rep, seed_base + 100_000)
+        cand_res = E.run_replicates(cand, data, n_rep, seed_base + 100_000,
+                                    log=log if cand.models_per_replicate > 1 else None)
         cand_sum = E.summarise(cand_res, data.groups, seed_offset=1)
 
     g = E.guards(cand_sum, base_sum)

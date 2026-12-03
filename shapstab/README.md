@@ -60,7 +60,8 @@ by changing how it is measured. Background and design rationale:
 | 0.1.0 | #0–#2 | Initial protocol, 10 replicates. |
 | 0.2.0 | #3–#5 | 30 replicates (10 gave a 95% CI of ±0.2 on the Jaccard@5 delta). Flatter group coefficients: in 0.1.0 lineage-group top-k was perfectly stable for every method, so grouping would have looked like a free win. |
 | 0.2.1 | — | Fidelity guard also fails when the baseline's deletion gap is not positive. No effect on #3–#5 (baseline gap 0.126). |
-| 0.3.0 | #6– | DASH added as a reference method (see below). Margin computation refactored; no effect on single_xgb / seed_ensemble. |
+| 0.3.0 | #6 | DASH added as a reference method (see below). Margin computation refactored; no effect on single_xgb / seed_ensemble. |
+| 0.3.1 | #7– | DASH `explainer` option (`path` control); per-replicate progress log (run with `python -u` to see it live). |
 
 ## Reference results (v0.2.0, dev, 30 replicates)
 
@@ -70,6 +71,7 @@ by changing how it is measured. Background and design rationale:
 | single_xgb, class_weight | 0.576 | 0.803 | 0.967 | 0.956 | 0.342 | no (PR-AUC) |
 | seed_ensemble, m=5 | 0.789 | 0.940 | 0.967 | 0.991 | 0.380 | yes |
 | dash (M=50, K=10; v0.3.0, #6) | 0.538 | 0.704 | 0.721 | 0.945 | 0.357 | no (PR-AUC) |
+| dash, explainer=path (control; v0.3.1, #7) | 0.570 | 0.716 | 0.760 | 0.954 | 0.357 | no (PR-AUC) |
 
 Jaccard@20 is 1.000 for the first three, so it hardly discriminates on this data.
 
@@ -79,6 +81,13 @@ The reduced-scale DASH re-implementation was *less* stable than a single model
 (2) K=10 instead of 30; (3) the relative ε=0.05 filter kept all 50 models,
 including weaker ones (hence the lower PR-AUC). One DASH replicate took 61–151 s
 (mean 97 s); the full run took about 48 minutes.
+
+Control #7 uses the same DASH models (identical PR-AUC) but path-dependent
+TreeSHAP, as the baselines do. It is still less stable than a single model
+(Jaccard@10 −0.105, 95% CI −0.156 to −0.055), so the explainer is **not** the
+cause. Remaining explanations: the diverse-hyperparameter population averaged
+over only K=10 models, and the ε filter that keeps weak models. A run at the
+paper's K=30 would separate these.
 
 ## DASH reference method
 

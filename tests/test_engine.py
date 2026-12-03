@@ -70,7 +70,8 @@ def test_replicate_seeds_are_disjoint():
 # ── local accuracy of the baselines ───────────────────────────────────────────
 
 @pytest.mark.parametrize("cls,params", [(baselines.SingleXGB, {}), (baselines.SeedEnsemble, {"m": 2}),
-                                        (baselines.DASH, {"M": 6, "K": 3, "n_estimators": 60})])
+                                        (baselines.DASH, {"M": 6, "K": 3, "n_estimators": 60}),
+                                        (baselines.DASH, {"M": 6, "K": 3, "n_estimators": 60, "explainer": "path"})])
 def test_baselines_are_locally_accurate(small, cls, params):
     meth = cls(**params)
     out = meth.fit_explain(small, list(range(meth.models_per_replicate)))
