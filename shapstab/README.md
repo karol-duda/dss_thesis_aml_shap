@@ -15,18 +15,18 @@ by changing how it is measured. Background and design rationale:
 | `results/ledger.jsonl` | append-only, via `run` | hash-chained record of every evaluation |
 | `results/runs/` | written by `run` | full per-run details |
 
-## Protocol (v0.1.0)
+## Protocol (v0.2.1)
 
 - **Data.** Synthetic, AML-like, 30,000 rows, 3.5% positives, 60 features. Eight
   informative *lineage groups*, each a source column plus two derived columns
   (a near copy and a frequency-like rank encoding), reproduce the redundancy that
-  drove instability in the thesis (KNOWN_ISSUES A8). Near-equal coefficients make
-  the top of the ranking contested. 36 uninformative features, half in correlated
+  drove instability in the thesis (KNOWN_ISSUES A8). Five near-equal coefficients
+  make the top of the ranking contested at both the feature and the group level. 36 uninformative features, half in correlated
   blocks. Ground truth is known.
 - **Splits.** train / val / test / explain = 60 / 15 / 15 / 10, stratified. Methods
   see train (and val); test is used only by the engine. Decision thresholds are
   chosen on val (fixes KNOWN_ISSUES A1).
-- **Replication.** 10 replicates per method. Replicate *r* of a method that uses *m*
+- **Replication.** 30 replicates per method. Replicate *r* of a method that uses *m*
   models gets seeds that no other replicate uses, so ensembles are compared with
   **disjoint** ensembles (fixes B2). The baseline and the candidate also use disjoint
   seeds.
@@ -42,7 +42,8 @@ by changing how it is measured. Background and design rationale:
      non-zero features. This stops constant or flat attributions.
   3. *performance*: test PR-AUC no more than 0.01 below the baseline.
   4. *fidelity*: deletion gap (PR-AUC drop when the top-5 features are mean-imputed,
-     minus the drop for random 5-sets) ≥ 0.8 × the baseline's gap.
+     minus the drop for random 5-sets) ≥ 0.8 × the baseline's gap, and the
+     baseline's gap must itself be positive.
   5. The engine matches `MANIFEST.json`, and the full protocol was used (no reduced
      replicates or sample size).
 - **Confirmation.** `--split confirm` draws a fresh dataset and fresh model seeds
@@ -51,6 +52,24 @@ by changing how it is measured. Background and design rationale:
   once per method that is a candidate for a claim.
 - **Multiplicity.** Every dev run is counted (`dev_trial_number`). A final claim must
   report how many methods were tried.
+
+## Protocol history
+
+| Version | Ledger | Change |
+|---|---|---|
+| 0.1.0 | #0–#2 | Initial protocol, 10 replicates. |
+| 0.2.0 | #3–#5 | 30 replicates (10 gave a 95% CI of ±0.2 on the Jaccard@5 delta). Flatter group coefficients: in 0.1.0 lineage-group top-k was perfectly stable for every method, so grouping would have looked like a free win. |
+| 0.2.1 | — | Fidelity guard also fails when the baseline's deletion gap is not positive. No effect on #3–#5 (baseline gap 0.126). |
+
+## Reference results (v0.2.0, dev, 30 replicates)
+
+| Method | Jaccard@5 | Jaccard@10 | Group J@3 | Spearman | PR-AUC | Admissible |
+|---|---|---|---|---|---|---|
+| single_xgb | 0.585 | 0.821 | 0.760 | 0.965 | 0.370 | yes |
+| single_xgb, class_weight | 0.576 | 0.803 | 0.967 | 0.956 | 0.342 | no (PR-AUC) |
+| seed_ensemble, m=5 | 0.789 | 0.940 | 0.967 | 0.991 | 0.380 | yes |
+
+Jaccard@20 is 1.000 for all three, so it no longer discriminates on this data.
 
 ## Usage
 

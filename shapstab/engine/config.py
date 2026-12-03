@@ -8,7 +8,7 @@ Candidate methods (shapstab/methods/) must not import and override these
 values; they receive data and seeds from the engine.
 """
 
-PROTOCOL_VERSION = "0.1.0"
+PROTOCOL_VERSION = "0.2.1"
 
 # ── Synthetic data (dev split) ────────────────────────────────────────────────
 DATA_SEED = 20261203
@@ -17,8 +17,10 @@ PREVALENCE = 0.035
 # Informative lineage groups: each has a source column and two derived columns
 # (an aggregate-like near copy and a monotone frequency-like encoding), mirroring
 # the card1 / card1_FE / uid_mean redundancy found in the thesis (KNOWN_ISSUES A8).
-# Several near-equal coefficients make the top of the ranking contested.
-GROUP_COEFS = (1.00, 0.95, 0.90, 0.90, 0.85, 0.60, 0.40, 0.30)
+# Five near-equal coefficients make the top of the ranking contested at the
+# feature level AND at the lineage-group level (v0.2; in v0.1 group top-k was
+# trivially stable, which would have rewarded grouping for free).
+GROUP_COEFS = (1.00, 0.90, 0.90, 0.90, 0.90, 0.85, 0.40, 0.30)
 INTERACTION_COEF = 0.5          # z0 * z1
 N_NOISE_INDEPENDENT = 18
 N_NOISE_BLOCKS = 6              # correlated, uninformative blocks
@@ -49,7 +51,7 @@ XGB_PARAMS = {
 # Replicate r of a method that uses m models consumes seeds
 # SEED_BASE + r*m ... SEED_BASE + r*m + m - 1, so replicates never share seeds
 # and ensembles are compared with *disjoint* ensembles (fixes KNOWN_ISSUES B2).
-N_REPLICATES = 10
+N_REPLICATES = 30
 SEED_BASE_DEV = 1_000
 
 # ── Metrics ──────────────────────────────────────────────────────────────────

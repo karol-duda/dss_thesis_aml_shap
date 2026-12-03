@@ -104,15 +104,21 @@ class HardcodedTruth(Method):
 
 
 @pytest.fixture(scope="module")
-def baseline_summary(small):
-    res = E.run_replicates(baselines.SingleXGB(), small, 3, 1000)
-    return E.summarise(res, small.groups)
+def medium():
+    # large enough for a positive deletion gap (the fidelity test needs it)
+    return D.load_dev(n=15_000)
+
+
+@pytest.fixture(scope="module")
+def baseline_summary(medium):
+    res = E.run_replicates(baselines.SingleXGB(), medium, 3, 1000)
+    return E.summarise(res, medium.groups)
 
 
 @pytest.mark.parametrize("cls", [ConstantAttribution, HardcodedTruth])
-def test_gamed_methods_are_inadmissible(small, baseline_summary, cls):
-    res = E.run_replicates(cls(), small, 3, 2000)
-    s = E.summarise(res, small.groups, seed_offset=1)
+def test_gamed_methods_are_inadmissible(medium, baseline_summary, cls):
+    res = E.run_replicates(cls(), medium, 3, 2000)
+    s = E.summarise(res, medium.groups, seed_offset=1)
     assert s["stability"]["jaccard_k5"]["mean"] == 1.0      # looks perfect ...
     g = E.guards(s, baseline_summary)
     assert not g["local_accuracy"]                          # ... but is caught
@@ -171,3 +177,10 @@ def test_runner_end_to_end(tmp_path):
     assert res["comparison"] is not None
     assert ledger.verify(lp) == []
     assert "ADMISSIBLE" in runner.format_report(res)
+
+
+def test_fidelity_guard_fails_when_baseline_gap_not_positive(baseline_summary):
+    import copy
+    b = copy.deepcopy(baseline_summary)
+    b["other"]["deletion_gap"]["mean"] = -0.01
+    assert not E.guards(b, b)["fidelity_floor"]

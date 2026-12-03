@@ -2,16 +2,16 @@
   "files": {
     "__init__.py": "aa6347337198e03707399de96ea2b56f4e2a98bf9ca2b47ea9bc1b0b872f90a8",
     "baselines.py": "722aedac6a26c7001f6d922d6bbb2f62b0be6ab40285c1db33f1024ca98744cc",
-    "config.py": "df79d0ea0dd033ef537cc012a9b955f52e175839b6208946c85d76c7f90637e6",
+    "config.py": "3d7a266180b803f44674a06e318c4ca9ce8ae276ac45d6a4dfdd6046ff88ec9d",
     "data.py": "db126250b76b114b3e78917b946f627fa084f093fa60705bb62e1635d400ab79",
-    "evaluate.py": "5d7d265617e6280eccab477851c22400bba98a56f6d4472734063b4fca3c6bf9",
+    "evaluate.py": "7720071b43d831379af301b0194033ea1e2ce35452d9f216a67d57cc5db0be20",
     "ledger.py": "0a5ba1ac1759882e014875da828cb1722823f2d712a8791df6385cefe68c3dc6",
     "manifest.py": "2b0721a9edcb8384b6a02ee42f575f3dde752855981df2601a4bf70170d480e2",
     "method_api.py": "b905c824ffb00562fc9f7e3fa2d847637f4ea4f79fafa7b942c37f8f17e1130c",
     "metrics.py": "b08c02792673b3aa5fdfca8bae24929590f6e95511ec74b07a09e0a2ff64a834",
     "runner.py": "08246fb4b78f8404a8a931d1c63f652a9356a78a43f4b18435b90f33b3601832"
   },
-  "note": "v0.1.0 initial protocol (synthetic dev data, disjoint replicates, model-level bootstrap, 4 guards)",
-  "protocol_hash": "28ce6943c77c63a1",
-  "protocol_version": "0.1.0"
+  "note": "v0.2.1: fidelity guard fails when the baseline deletion gap is not positive (edge case found by tests). Otherwise identical to v0.2.0; v0.2.0 ledger entries #3-#5 have positive baseline gaps, so their guard outcomes are unchanged.",
+  "protocol_hash": "cf2e07e198024f88",
+  "protocol_version": "0.2.1"
 }

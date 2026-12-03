@@ -118,7 +118,10 @@ def guards(cand: dict, base: dict) -> dict:
         "non_degenerate": (o["entropy"]["mean"] <= C.MAX_NORMALISED_ENTROPY
                            and o["nonzero_min"] >= C.MIN_NONZERO_FEATURES),
         "performance_noninferior": o["pr_auc"]["mean"] >= bo["pr_auc"]["mean"] - C.PERF_NONINFERIORITY_MARGIN,
-        "fidelity_floor": o["deletion_gap"]["mean"] >= C.FIDELITY_FLOOR_RATIO * bo["deletion_gap"]["mean"],
+        # If the baseline's own deletion gap is not positive, the fidelity test is
+        # uninformative on this data and nothing can be admitted (v0.2.1).
+        "fidelity_floor": (bo["deletion_gap"]["mean"] > 0 and
+                           o["deletion_gap"]["mean"] >= C.FIDELITY_FLOOR_RATIO * bo["deletion_gap"]["mean"]),
     }
     g["all_passed"] = all(g.values())
     return g
