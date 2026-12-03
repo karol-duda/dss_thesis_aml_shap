@@ -15,7 +15,7 @@ by changing how it is measured. Background and design rationale:
 | `results/ledger.jsonl` | append-only, via `run` | hash-chained record of every evaluation |
 | `results/runs/` | written by `run` | full per-run details |
 
-## Protocol (v0.2.1)
+## Protocol (v0.3.0)
 
 - **Data.** Synthetic, AML-like, 30,000 rows, 3.5% positives, 60 features. Eight
   informative *lineage groups*, each a source column plus two derived columns
@@ -60,6 +60,7 @@ by changing how it is measured. Background and design rationale:
 | 0.1.0 | #0–#2 | Initial protocol, 10 replicates. |
 | 0.2.0 | #3–#5 | 30 replicates (10 gave a 95% CI of ±0.2 on the Jaccard@5 delta). Flatter group coefficients: in 0.1.0 lineage-group top-k was perfectly stable for every method, so grouping would have looked like a free win. |
 | 0.2.1 | — | Fidelity guard also fails when the baseline's deletion gap is not positive. No effect on #3–#5 (baseline gap 0.126). |
+| 0.3.0 | #6– | DASH added as a reference method (see below). Margin computation refactored; no effect on single_xgb / seed_ensemble. |
 
 ## Reference results (v0.2.0, dev, 30 replicates)
 
@@ -68,8 +69,36 @@ by changing how it is measured. Background and design rationale:
 | single_xgb | 0.585 | 0.821 | 0.760 | 0.965 | 0.370 | yes |
 | single_xgb, class_weight | 0.576 | 0.803 | 0.967 | 0.956 | 0.342 | no (PR-AUC) |
 | seed_ensemble, m=5 | 0.789 | 0.940 | 0.967 | 0.991 | 0.380 | yes |
+| dash (M=50, K=10; v0.3.0, #6) | 0.538 | 0.704 | 0.721 | 0.945 | 0.357 | no (PR-AUC) |
 
-Jaccard@20 is 1.000 for all three, so it no longer discriminates on this data.
+Jaccard@20 is 1.000 for the first three, so it hardly discriminates on this data.
+
+The reduced-scale DASH re-implementation was *less* stable than a single model
+(Jaccard@10 −0.117, 95% CI −0.173 to −0.059). This does not refute DASH:
+(1) it uses interventional SHAP while the baseline uses path-dependent SHAP;
+(2) K=10 instead of 30; (3) the relative ε=0.05 filter kept all 50 models,
+including weaker ones (hence the lower PR-AUC). One DASH replicate took 61–151 s
+(mean 97 s); the full run took about 48 minutes.
+
+## DASH reference method
+
+`dash` re-implements DASH (Caraker, Arnold & Rhoads 2026, arXiv 2603.22346; a
+preprint) from the authors' code, github.com/DrakeCaraker/dash-shap at commit
+`d831e17`:
+
+1. M XGBoost models with hyperparameters sampled from the authors' search space
+   (including `colsample_bytree` 0.1–0.5), early stopping on validation ROC-AUC;
+2. keep models within ε of the best validation ROC-AUC (relative ε = 0.05, the
+   authors' setting for real data);
+3. greedy MaxMin selection of up to K models by cosine distance of gain
+   importances, stopping below δ = 0.05;
+4. mean of interventional TreeSHAP over the selected models (background: first
+   100 explained rows).
+
+Defaults are M=50, K=10 and 500 trees, for local compute; the paper uses M=200,
+K=30. The predictor is sigmoid(mean margin) of the selected models, so the
+engine's local-accuracy guard applies to DASH as to any other method. One
+replicate takes about 1 minute on a laptop CPU, so a full run takes about 35 minutes.
 
 ## Usage
 
@@ -93,7 +122,9 @@ whose `sigmoid(margin)` they add up to, and register it in
   history make that visible; the rules in `CLAUDE.md` forbid it.
 - Synthetic data only. Real-data adapters (IBM AMLworld, SAML-D, IEEE-CIS) must
   use a temporal split and past-only feature engineering (KNOWN_ISSUES B1).
-- Path-dependent TreeSHAP only. Interventional SHAP with a fixed background is a
-  planned control.
-- DASH (Caraker et al. 2026) is not yet implemented as a baseline. It should be
-  before any novelty claim.
+- The baselines use path-dependent TreeSHAP, while DASH uses interventional SHAP.
+  A DASH-vs-baseline difference therefore mixes the aggregation effect with the
+  explainer effect. Interventional variants of the baselines are a planned control.
+- DASH is a re-implementation, not the authors' package, and runs at reduced
+  scale (M=50, K=10 instead of M=200, K=30). A novelty claim should also be checked
+  against the authors' own code.

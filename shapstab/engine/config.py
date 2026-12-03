@@ -8,7 +8,7 @@ Candidate methods (shapstab/methods/) must not import and override these
 values; they receive data and seeds from the engine.
 """
 
-PROTOCOL_VERSION = "0.2.1"
+PROTOCOL_VERSION = "0.3.0"
 
 # ── Synthetic data (dev split) ────────────────────────────────────────────────
 DATA_SEED = 20261203

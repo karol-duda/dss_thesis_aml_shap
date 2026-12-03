@@ -69,7 +69,8 @@ def test_replicate_seeds_are_disjoint():
 
 # ── local accuracy of the baselines ───────────────────────────────────────────
 
-@pytest.mark.parametrize("cls,params", [(baselines.SingleXGB, {}), (baselines.SeedEnsemble, {"m": 2})])
+@pytest.mark.parametrize("cls,params", [(baselines.SingleXGB, {}), (baselines.SeedEnsemble, {"m": 2}),
+                                        (baselines.DASH, {"M": 6, "K": 3, "n_estimators": 60})])
 def test_baselines_are_locally_accurate(small, cls, params):
     meth = cls(**params)
     out = meth.fit_explain(small, list(range(meth.models_per_replicate)))
@@ -184,3 +185,15 @@ def test_fidelity_guard_fails_when_baseline_gap_not_positive(baseline_summary):
     b = copy.deepcopy(baseline_summary)
     b["other"]["deletion_gap"]["mean"] = -0.01
     assert not E.guards(b, b)["fidelity_floor"]
+
+
+def test_dash_maxmin_starts_from_best_and_respects_k():
+    imps = {0: np.array([1.0, 0, 0]), 1: np.array([0, 1.0, 0]), 2: np.array([1.0, 0.01, 0]), 3: np.array([0, 0, 1.0])}
+    scores = {0: 0.80, 1: 0.79, 2: 0.81, 3: 0.78}
+    sel = baselines._maxmin(imps, scores, K=3, delta=0.05)
+    assert sel[0] == 2 and len(sel) == 3 and 0 not in sel     # near-duplicate of the best is skipped
+
+
+def test_dash_configs_follow_seed():
+    assert baselines._dash_configs(5, 1) == baselines._dash_configs(5, 1)
+    assert baselines._dash_configs(5, 1) != baselines._dash_configs(5, 2)

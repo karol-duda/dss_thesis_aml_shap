@@ -1,8 +1,8 @@
 {
   "files": {
     "__init__.py": "aa6347337198e03707399de96ea2b56f4e2a98bf9ca2b47ea9bc1b0b872f90a8",
-    "baselines.py": "722aedac6a26c7001f6d922d6bbb2f62b0be6ab40285c1db33f1024ca98744cc",
-    "config.py": "3d7a266180b803f44674a06e318c4ca9ce8ae276ac45d6a4dfdd6046ff88ec9d",
+    "baselines.py": "8ca5e59a848704ed0843c34e3fb0433961b9a5cdf45ad4a0f605b68d8b325d65",
+    "config.py": "183f51b33a6304b4424467336a7a5fd83aba6b386ecc12fd22ef55d85285fa91",
     "data.py": "db126250b76b114b3e78917b946f627fa084f093fa60705bb62e1635d400ab79",
     "evaluate.py": "7720071b43d831379af301b0194033ea1e2ce35452d9f216a67d57cc5db0be20",
     "ledger.py": "0a5ba1ac1759882e014875da828cb1722823f2d712a8791df6385cefe68c3dc6",
@@ -11,7 +11,7 @@
     "metrics.py": "b08c02792673b3aa5fdfca8bae24929590f6e95511ec74b07a09e0a2ff64a834",
     "runner.py": "08246fb4b78f8404a8a931d1c63f652a9356a78a43f4b18435b90f33b3601832"
   },
-  "note": "v0.2.1: fidelity guard fails when the baseline deletion gap is not positive (edge case found by tests). Otherwise identical to v0.2.0; v0.2.0 ledger entries #3-#5 have positive baseline gaps, so their guard outcomes are unchanged.",
-  "protocol_hash": "cf2e07e198024f88",
-  "protocol_version": "0.2.1"
+  "note": "v0.3.0 (approved by user 2026-12-03): DASH added as reference method (re-implemented from authors' code, commit d831e17; M=50, K=10, eps=0.05 relative, delta=0.05, interventional TreeSHAP). Booster-margin refactor does not change single_xgb/seed_ensemble outputs.",
+  "protocol_hash": "f15bf30f5dc0016e",
+  "protocol_version": "0.3.0"
 }
