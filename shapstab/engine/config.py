@@ -1,0 +1,77 @@
+"""Frozen evaluation protocol.
+
+Everything in this file defines *how methods are judged*. It is covered by
+MANIFEST.json: changing any value changes the protocol hash, and runs made
+under an unfrozen protocol are marked inadmissible in the ledger.
+
+Candidate methods (shapstab/methods/) must not import and override these
+values; they receive data and seeds from the engine.
+"""
+
+PROTOCOL_VERSION = "0.1.0"
+
+# ── Synthetic data (dev split) ────────────────────────────────────────────────
+DATA_SEED = 20261203
+N_SAMPLES = 30_000
+PREVALENCE = 0.035
+# Informative lineage groups: each has a source column and two derived columns
+# (an aggregate-like near copy and a monotone frequency-like encoding), mirroring
+# the card1 / card1_FE / uid_mean redundancy found in the thesis (KNOWN_ISSUES A8).
+# Several near-equal coefficients make the top of the ranking contested.
+GROUP_COEFS = (1.00, 0.95, 0.90, 0.90, 0.85, 0.60, 0.40, 0.30)
+INTERACTION_COEF = 0.5          # z0 * z1
+N_NOISE_INDEPENDENT = 18
+N_NOISE_BLOCKS = 6              # correlated, uninformative blocks
+NOISE_BLOCK_SIZE = 3
+NOISE_BLOCK_RHO = 0.8
+SPLIT_FRACTIONS = {"train": 0.60, "val": 0.15, "test": 0.15, "explain": 0.10}
+
+# ── Confirmation split ───────────────────────────────────────────────────────
+# The confirmation data and model seeds are derived from a secret that is NOT in
+# the repository. Only a human sets it (env var or file below).
+CONFIRM_SEED_ENV = "SHAPSTAB_CONFIRM_SEED"
+CONFIRM_SEED_FILE = "~/.shapstab/confirm_seed"
+
+# ── Model (shared by baselines; candidate methods may change it, but the change
+#    is then part of the method and is judged by the guards) ──────────────────
+XGB_PARAMS = {
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "max_depth": 4,
+    "subsample": 0.8,
+    "colsample_bytree": 0.4,
+    "tree_method": "hist",
+    "n_jobs": 4,
+    "eval_metric": "aucpr",
+}
+
+# ── Replication design ───────────────────────────────────────────────────────
+# Replicate r of a method that uses m models consumes seeds
+# SEED_BASE + r*m ... SEED_BASE + r*m + m - 1, so replicates never share seeds
+# and ensembles are compared with *disjoint* ensembles (fixes KNOWN_ISSUES B2).
+N_REPLICATES = 10
+SEED_BASE_DEV = 1_000
+
+# ── Metrics ──────────────────────────────────────────────────────────────────
+K_VALUES = (5, 10, 20)
+GROUP_K_VALUES = (3, 5)
+TARGET_FPR = 0.01               # recall at this FPR; threshold chosen on val
+DELETION_K = 5
+DELETION_RANDOM_DRAWS = 20
+DELETION_RNG_SEED = 11
+
+# ── Inference ────────────────────────────────────────────────────────────────
+# Model-level bootstrap over replicates (fixes KNOWN_ISSUES B3: pairs are not
+# independent, so no pair-level t-tests).
+BOOTSTRAP_B = 2_000
+BOOTSTRAP_SEED = 7
+PRIMARY_METRIC = "jaccard_k5"
+
+# ── Guards (all must pass for a result to be admissible) ─────────────────────
+LOCAL_ACCURACY_TOL = 1e-3       # |sum(phi) + base - margin|, margin units
+MAX_NORMALISED_ENTROPY = 0.98   # 1.0 = all features equally important
+MIN_NONZERO_FEATURES = 5
+PERF_NONINFERIORITY_MARGIN = 0.01   # PR-AUC, absolute, vs baseline
+FIDELITY_FLOOR_RATIO = 0.80         # deletion gap >= 0.8 * baseline gap
+
+BASELINE_METHOD = "single_xgb"
