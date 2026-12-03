@@ -72,6 +72,7 @@ by changing how it is measured. Background and design rationale:
 | seed_ensemble, m=5 | 0.789 | 0.940 | 0.967 | 0.991 | 0.380 | yes |
 | dash (M=50, K=10; v0.3.0, #6) | 0.538 | 0.704 | 0.721 | 0.945 | 0.357 | no (PR-AUC) |
 | dash, explainer=path (control; v0.3.1, #7) | 0.570 | 0.716 | 0.760 | 0.954 | 0.357 | no (PR-AUC) |
+| dash, K=30, explainer=path (v0.3.1, #8) | 0.678 | 0.783 | 0.783 | 0.978 | 0.359 | no (PR-AUC, by 0.001) |
 
 Jaccard@20 is 1.000 for the first three, so it hardly discriminates on this data.
 
@@ -86,8 +87,13 @@ Control #7 uses the same DASH models (identical PR-AUC) but path-dependent
 TreeSHAP, as the baselines do. It is still less stable than a single model
 (Jaccard@10 −0.105, 95% CI −0.156 to −0.055), so the explainer is **not** the
 cause. Remaining explanations: the diverse-hyperparameter population averaged
-over only K=10 models, and the ε filter that keeps weak models. A run at the
-paper's K=30 would separate these.
+over only K=10 models, and the ε filter that keeps weak models. Run #8
+at the paper's K=30 (same path explainer) is more stable than a single model at
+the top (Jaccard@5 +0.093, 95% CI +0.015 to +0.172; group Jaccard@5 +0.113) but not
+at k=10/20, and it is still below the 5-seed ensemble on every stability metric.
+It misses the PR-AUC guard by 0.001; the ε filter keeps all 50 models, weak ones
+included. So the number of averaged models (K) matters most, and on this data a
+plain seed ensemble with 5 models beats DASH with 30 at a fraction of the cost.
 
 ## DASH reference method
 
