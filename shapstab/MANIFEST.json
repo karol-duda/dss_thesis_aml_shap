@@ -2,16 +2,17 @@
   "files": {
     "__init__.py": "aa6347337198e03707399de96ea2b56f4e2a98bf9ca2b47ea9bc1b0b872f90a8",
     "baselines.py": "243b223f6171b11d195cc629281d6832e949378a5df765fb03fe84ebac9d6cdd",
-    "config.py": "abe5d2885e1816b1a8c073dac4ff4cb77788e01dce26dc2454934712c64fae47",
+    "config.py": "1ebab005974e101dc36d856a11cd2b9efc9db28af500f3dbc562ef7cd73882cb",
     "data.py": "db126250b76b114b3e78917b946f627fa084f093fa60705bb62e1635d400ab79",
-    "evaluate.py": "1f385488faf2dfc88cbdd97dac729e94b2ae3389ef184fd33f4fcec714608cf6",
+    "evaluate.py": "b89ada79c02e5942f755fa371116cafcd821a8f2eca097f66e121638d071df1f",
+    "ieee_cis.py": "baaa8ca94819c83c6e5b4dfa26defd1e26b5b0f9bc9ac7e822205e5fa937832a",
     "ledger.py": "0a5ba1ac1759882e014875da828cb1722823f2d712a8791df6385cefe68c3dc6",
     "manifest.py": "2b0721a9edcb8384b6a02ee42f575f3dde752855981df2601a4bf70170d480e2",
     "method_api.py": "b905c824ffb00562fc9f7e3fa2d847637f4ea4f79fafa7b942c37f8f17e1130c",
     "metrics.py": "b08c02792673b3aa5fdfca8bae24929590f6e95511ec74b07a09e0a2ff64a834",
-    "runner.py": "de6a872812da7b901d1aea5a39ecafb778c378abb638ae7754eb1585b88e5cfa"
+    "runner.py": "55a29f3882e2aef9357501974654e3f1077a686e5c3737bc5d4582fb1910df34"
   },
-  "note": "v0.3.1 (approved by user 2026-12-03): DASH explainer option ('interventional' default, 'path' control = same TreeSHAP as baselines); per-replicate progress log. Default DASH output unchanged.",
-  "protocol_hash": "ca0ee1d6b969a8af",
-  "protocol_version": "0.3.1"
+  "note": "v0.4.0 (approved by user 2026-12-03): IEEE-CIS adapter - temporal splits, last 15% of time held out for confirmation, past-only FE and uid aggregates (fixes KNOWN_ISSUES B1), lineage groups, 10k stratified explain rows. Synthetic protocol unchanged.",
+  "protocol_hash": "16a9838902c6b5e6",
+  "protocol_version": "0.4.0"
 }

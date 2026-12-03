@@ -34,6 +34,7 @@ def main(argv=None):
     r.add_argument("--method", required=True)
     r.add_argument("--param", action="append", help="key=value (JSON values)")
     r.add_argument("--split", default="dev", choices=["dev", "confirm"])
+    r.add_argument("--dataset", default="synthetic", choices=list(C.DATASETS))
     r.add_argument("--replicates", type=int, default=C.N_REPLICATES)
     r.add_argument("--n-samples", type=int, default=C.N_SAMPLES)
     r.add_argument("--i-am-human", action="store_true",
@@ -58,7 +59,8 @@ def main(argv=None):
         if a.split == "confirm" and not a.i_am_human:
             print("Confirmation runs are a human decision: pass --i-am-human.", file=sys.stderr)
             return 2
-        res = runner.run(a.method, _parse_params(a.param), a.split, a.replicates, a.n_samples)
+        res = runner.run(a.method, _parse_params(a.param), a.split, a.replicates, a.n_samples,
+                         dataset=a.dataset)
         print(runner.format_report(res))
     return 0
 

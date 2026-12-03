@@ -8,7 +8,7 @@ Candidate methods (shapstab/methods/) must not import and override these
 values; they receive data and seeds from the engine.
 """
 
-PROTOCOL_VERSION = "0.3.1"
+PROTOCOL_VERSION = "0.4.0"
 
 # ── Synthetic data (dev split) ────────────────────────────────────────────────
 DATA_SEED = 20261203
@@ -27,6 +27,14 @@ N_NOISE_BLOCKS = 6              # correlated, uninformative blocks
 NOISE_BLOCK_SIZE = 3
 NOISE_BLOCK_RHO = 0.8
 SPLIT_FRACTIONS = {"train": 0.60, "val": 0.15, "test": 0.15, "explain": 0.10}
+
+# ── IEEE-CIS (real data, v0.4) ────────────────────────────────────────────────
+# Temporal splits. The last IEEE_CONFIRM_FRACTION of time is held out; the dev
+# split divides the rest by SPLIT_FRACTIONS. SHAP is computed on a stratified
+# sample of IEEE_EXPLAIN_ROWS from the explain window, as in the thesis.
+IEEE_CONFIRM_FRACTION = 0.15
+IEEE_EXPLAIN_ROWS = 10_000
+DATASETS = ("synthetic", "ieee_cis")
 
 # ── Confirmation split ───────────────────────────────────────────────────────
 # The confirmation data and model seeds are derived from a secret that is NOT in

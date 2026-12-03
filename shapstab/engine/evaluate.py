@@ -52,8 +52,10 @@ def run_replicates(method: Method, data: DataSplits, n_rep: int, seed_base: int,
             "nonzero": int((imp > 0).sum()),
             "deletion": M.deletion_gap(out.predict_proba, imp, X_te, y_te, fill,
                                        C.DELETION_K, C.DELETION_RANDOM_DRAWS, C.DELETION_RNG_SEED),
+            # ground truth exists only for synthetic data
             "informative_share_top5": float(np.mean(
-                [data.groups[f] in data.informative_groups for f in M.top_k(imp, 5)])),
+                [data.groups[f] in data.informative_groups for f in M.top_k(imp, 5)]))
+            if data.informative_groups else float("nan"),
         })
     return {"replicates": reps}
 
