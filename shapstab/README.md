@@ -15,7 +15,7 @@ by changing how it is measured. Background and design rationale:
 | `results/ledger.jsonl` | append-only, via `run` | hash-chained record of every evaluation |
 | `results/runs/` | written by `run` | full per-run details |
 
-## Protocol (v0.3.0)
+## Protocol (v0.4.0)
 
 - **Data.** Synthetic, AML-like, 30,000 rows, 3.5% positives, 60 features. Eight
   informative *lineage groups*, each a source column plus two derived columns
@@ -61,7 +61,8 @@ by changing how it is measured. Background and design rationale:
 | 0.2.0 | #3–#5 | 30 replicates (10 gave a 95% CI of ±0.2 on the Jaccard@5 delta). Flatter group coefficients: in 0.1.0 lineage-group top-k was perfectly stable for every method, so grouping would have looked like a free win. |
 | 0.2.1 | — | Fidelity guard also fails when the baseline's deletion gap is not positive. No effect on #3–#5 (baseline gap 0.126). |
 | 0.3.0 | #6 | DASH added as a reference method (see below). Margin computation refactored; no effect on single_xgb / seed_ensemble. |
-| 0.3.1 | #7– | DASH `explainer` option (`path` control); per-replicate progress log (run with `python -u` to see it live). |
+| 0.4.0 | #9– | IEEE-CIS adapter (`--dataset ieee_cis`): temporal splits, last 15% held out, past-only features. |
+| 0.3.1 | #7–#8 | DASH `explainer` option (`path` control); per-replicate progress log (run with `python -u` to see it live). |
 
 ## Reference results (v0.2.0, dev, 30 replicates)
 
@@ -94,6 +95,29 @@ at k=10/20, and it is still below the 5-seed ensemble on every stability metric.
 It misses the PR-AUC guard by 0.001; the ε filter keeps all 50 models, weak ones
 included. So the number of averaged models (K) matters most, and on this data a
 plain seed ensemble with 5 models beats DASH with 30 at a fraction of the cost.
+
+## IEEE-CIS results (v0.4.0, dev, 30 replicates)
+
+`--dataset ieee_cis`: 590,540 transactions sorted by time; the last 15% is held
+out for confirmation; the dev part is split 60/15/15/10 in time order. Frequency
+encodings and uid aggregates use only earlier transactions (fixes KNOWN_ISSUES
+B1). 440 features; SHAP on a stratified 10,000-row sample of the explain window.
+The model is the protocol's XGBoost (300 trees, depth 4), not the thesis' 5,000-tree model.
+
+| Method | Jaccard@5 | Jaccard@10 | Jaccard@20 | Spearman | PR-AUC | Admissible |
+|---|---|---|---|---|---|---|
+| single_xgb (#9) | 0.715 | 0.826 | 0.744 | 0.834 | 0.559 | yes |
+| single_xgb, class_weight (#10) | 0.674 | 0.838 | 0.747 | 0.830 | 0.542 | no (PR-AUC) |
+| seed_ensemble, m=5 (#11) | 0.810 | 0.882 | 0.837 | 0.943 | 0.562 | yes |
+
+- The thesis' top-5 instability replicates without leakage: Jaccard@5 0.715 here
+  vs 0.692 (0.716 without seed 26) in the thesis.
+- The thesis' class-weighting gain at k=5 (+0.173) does **not** replicate here
+  (−0.041, 95% CI −0.110 to +0.026). Differences: smaller model, no leakage,
+  disjoint-seed comparison with bootstrap instead of paired t-tests.
+- The 5-seed ensemble improves every stability metric (Jaccard@5 +0.095,
+  95% CI +0.022 to +0.174) and slightly improves PR-AUC.
+- Group Jaccard@3 is 1.000 for all methods, so it does not discriminate here.
 
 ## DASH reference method
 
