@@ -105,8 +105,8 @@ def _cut(n: int, bounds: dict[str, tuple[float, float]]) -> dict[str, np.ndarray
     return {k: np.arange(int(round(a * n)), int(round(b * n))) for k, (a, b) in bounds.items()}
 
 
-def _windows(split: str) -> dict[str, tuple[float, float]]:
-    dev_end = 1.0 - C.IEEE_CONFIRM_FRACTION
+def _windows(split: str, confirm_fraction: float = C.IEEE_CONFIRM_FRACTION) -> dict[str, tuple[float, float]]:
+    dev_end = 1.0 - confirm_fraction
     if split == "dev":
         out, start = {}, 0.0
         for k, frac in C.SPLIT_FRACTIONS.items():
@@ -116,7 +116,7 @@ def _windows(split: str) -> dict[str, tuple[float, float]]:
     if split == "confirm":
         # train/val on everything before the held-out period, test/explain in it
         tr_end = dev_end - C.SPLIT_FRACTIONS["val"] * dev_end
-        mid = dev_end + 0.6 * C.IEEE_CONFIRM_FRACTION
+        mid = dev_end + 0.6 * confirm_fraction
         return {"train": (0.0, tr_end), "val": (tr_end, dev_end),
                 "test": (dev_end, mid), "explain": (mid, 1.0)}
     raise ValueError(split)

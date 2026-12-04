@@ -62,6 +62,7 @@ by changing how it is measured. Background and design rationale:
 | 0.2.1 | — | Fidelity guard also fails when the baseline's deletion gap is not positive. No effect on #3–#5 (baseline gap 0.126). |
 | 0.3.0 | #6 | DASH added as a reference method (see below). Margin computation refactored; no effect on single_xgb / seed_ensemble. |
 | 0.4.0 | #9– | IEEE-CIS adapter (`--dataset ieee_cis`): temporal splits, last 15% held out, past-only features. |
+| 0.5.0 (draft, not frozen) | — | AMLworld HI-Small adapter (`--dataset amlworld`): 30 past-only account features at minute resolution, days after 10 Sept dropped (pattern-completion artefact, 59% laundering), USD rates from day-1 cross-currency transfers. |
 | 0.3.1 | #7–#8 | DASH `explainer` option (`path` control); per-replicate progress log (run with `python -u` to see it live). |
 
 ## Reference results (v0.2.0, dev, 30 replicates)

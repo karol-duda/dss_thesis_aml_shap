@@ -43,6 +43,9 @@ def load_data(dataset: str, split: str, n_samples: int):
     elif dataset == "ieee_cis":
         from . import ieee_cis
         data = ieee_cis.load(split)
+    elif dataset == "amlworld":
+        from . import amlworld
+        data = amlworld.load(split)
     else:
         raise ValueError(f"unknown dataset {dataset!r}; known: {C.DATASETS}")
     return data, seed_base
