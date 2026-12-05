@@ -109,6 +109,7 @@ The model is the protocol's XGBoost (300 trees, depth 4), not the thesis' 5,000-
 | single_xgb (#9) | 0.715 | 0.826 | 0.744 | 0.834 | 0.559 | yes |
 | single_xgb, class_weight (#10) | 0.674 | 0.838 | 0.747 | 0.830 | 0.542 | no (PR-AUC) |
 | seed_ensemble, m=5 (#11) | 0.810 | 0.882 | 0.837 | 0.943 | 0.562 | yes |
+| dash, K=30, explainer=path (#12) | 0.978 | 0.933 | 0.884 | 0.961 | 0.582 | yes |
 
 - The thesis' top-5 instability replicates without leakage: Jaccard@5 0.715 here
   vs 0.692 (0.716 without seed 26) in the thesis.
@@ -117,7 +118,21 @@ The model is the protocol's XGBoost (300 trees, depth 4), not the thesis' 5,000-
   disjoint-seed comparison with bootstrap instead of paired t-tests.
 - The 5-seed ensemble improves every stability metric (Jaccard@5 +0.095,
   95% CI +0.022 to +0.174) and slightly improves PR-AUC.
-- Group Jaccard@3 is 1.000 for all methods, so it does not discriminate here.
+- Group Jaccard@3 is 1.000 for the first three methods, so it does not discriminate here.
+- DASH (M=50, K=30, path TreeSHAP; #12, dataset trial #4) is admissible and the
+  most stable method so far: Jaccard@5 +0.263 over a single model (95% CI +0.196 to
+  +0.315), Spearman +0.127 (+0.122 to +0.132), group Jaccard@5 1.000. It also has
+  the best PR-AUC (0.582), so on this data its tuned, early-stopped models are
+  better predictors than the protocol's fixed 300-tree model. This reverses the
+  synthetic result, where DASH lost to the 5-seed ensemble.
+- Caveats: (1) DASH is compared with the single-model baseline only; it is
+  above the 5-seed ensemble on every metric, but that difference has not been
+  tested. (2) Budgets differ: DASH trains 50 and explains 30 models per replicate,
+  the ensemble 5. (3) Better models may simply be more stable, so DASH's
+  diversity selection is confounded with model quality. (4) The fidelity guard
+  passed narrowly (deletion gap 0.0337 vs floor 0.0331). (5) One DASH replicate
+  took 66 minutes on average (range 44–93); the run took 34.5 hours on a
+  MacBook Air.
 
 ## DASH reference method
 
