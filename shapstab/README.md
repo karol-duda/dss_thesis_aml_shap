@@ -147,6 +147,30 @@ The model is the protocol's XGBoost (300 trees, depth 4), not the thesis' 5,000-
   hyperparameter diversity, which matches the synthetic result and the DASH
   authors' own remark that seed averaging suffices for stability alone.
 
+## AMLworld results (v0.5.0, dev, 30 replicates)
+
+`--dataset amlworld`: IBM AMLworld HI-Small, 3,894,086 transfers up to 10 Sept
+(later days dropped, see protocol history), 0.08% laundering; last 15% held out,
+dev part split 60/15/15/10 in time order. 30 past-only account features in 12
+lineage groups; SHAP on a stratified 10,000-row sample (11 laundering rows).
+
+| Method | Jaccard@5 | Jaccard@10 | Jaccard@20 | Spearman | Group J@5 | PR-AUC | Admissible |
+|---|---|---|---|---|---|---|---|
+| single_xgb (#14) | 0.694 | 0.786 | 0.921 | 0.960 | 0.779 | 0.527 | yes |
+| single_xgb, class_weight (#15) | 0.810 | 0.800 | 0.887 | 0.967 | 1.000 | 0.321 | no (PR-AUC, fidelity) |
+| seed_ensemble, m=5 (#16) | 0.851 | 0.917 | 0.945 | 0.987 | 0.847 | 0.540 | yes |
+
+- Top-5 instability of a single model is the same as on IEEE-CIS (0.715) and in
+  the thesis (0.692).
+- Class weighting raises top-5 stability (Jaccard@5 +0.116, 95% CI +0.042 to
+  +0.185), as in the thesis, but PR-AUC falls from 0.527 to 0.321 and the
+  deletion gap from 0.30 to 0.21. At 0.08% prevalence the stability is bought
+  with model quality, so the result is inadmissible.
+- The 5-seed ensemble improves every feature-level metric (Jaccard@5 +0.157,
+  95% CI +0.063 to +0.249; Jaccard@10 +0.131) and slightly improves PR-AUC.
+- The deletion gap is large here (0.30 PR-AUC), so the rankings are faithful
+  to what the model uses.
+
 ## DASH reference method
 
 `dash` re-implements DASH (Caraker, Arnold & Rhoads 2026, arXiv 2603.22346; a
