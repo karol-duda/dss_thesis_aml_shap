@@ -49,20 +49,15 @@ IEEE-CIS (v0.4.0):
 
 Wyniki syntetyczne i interpretacja: `shapstab/README.md`.
 
-**Przebieg w toku w chwili pakowania:** `seed_ensemble m=30` na IEEE-CIS
-(porównanie z DASH przy podobnym budżecie) liczył się na Macu. Jeśli w
-`results/ledger.jsonl` nie ma wpisu #13 z `seed_ensemble` i `m=30`, ten wynik
-nie dotarł. Wtedy uruchom go tutaj, po zmierzeniu czasu (patrz punkt 5):
+| 13 | seed_ensemble m=30 | 1.000 | 0.906 | 0.922 | 0.985 | 0.563 | tak |
 
-```powershell
-.venv\Scripts\python.exe -u -m shapstab run --dataset ieee_cis --method seed_ensemble --param m=30
-```
+Wniosek z #12 vs #13 (porównanie post-hoc, opis w README): przy tej samej
+liczbie wyjaśnianych modeli ensemble seedów jest co najmniej tak stabilny jak
+DASH, a DASH ma tylko lepsze PR-AUC i kosztuje ~13× więcej.
 
 ## 4. Następne kroki (plan zatwierdzony przez użytkownika)
 
-1. Wynik ensemble m=30 vs DASH (#12): porównać, dopisać do README i
-   zacommitować. Pytanie: czy przewaga DASH to różnorodność modeli, czy tylko
-   budżet / jakość modeli.
+1. (zrobione: ensemble m=30 vs DASH, ledger #13, README)
 2. Scalić `followup/amlworld` do `followup/stability-engine`. Uruchomić test
    adaptera na pełnym pliku (~3 GB RAM, kilkadziesiąt sekund). Pokazać
    użytkownikowi diff silnika i **poprosić o zgodę** na zamrożenie v0.5.0

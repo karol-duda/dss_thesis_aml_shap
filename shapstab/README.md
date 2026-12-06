@@ -110,6 +110,7 @@ The model is the protocol's XGBoost (300 trees, depth 4), not the thesis' 5,000-
 | single_xgb, class_weight (#10) | 0.674 | 0.838 | 0.747 | 0.830 | 0.542 | no (PR-AUC) |
 | seed_ensemble, m=5 (#11) | 0.810 | 0.882 | 0.837 | 0.943 | 0.562 | yes |
 | dash, K=30, explainer=path (#12) | 0.978 | 0.933 | 0.884 | 0.961 | 0.582 | yes |
+| seed_ensemble, m=30 (#13) | 1.000 | 0.906 | 0.922 | 0.985 | 0.563 | yes |
 
 - The thesis' top-5 instability replicates without leakage: Jaccard@5 0.715 here
   vs 0.692 (0.716 without seed 26) in the thesis.
@@ -133,6 +134,17 @@ The model is the protocol's XGBoost (300 trees, depth 4), not the thesis' 5,000-
   passed narrowly (deletion gap 0.0337 vs floor 0.0331). (5) One DASH replicate
   took 66 minutes on average (range 44–93); the run took 34.5 hours on a
   MacBook Air.
+- Equal number of explained models: a 30-seed ensemble (#13, dataset trial #5,
+  admissible) is as stable as DASH or more so. Post-hoc bootstrap of DASH − ensemble
+  on the stored importances (same procedure as the engine, not a ledger entry):
+  Jaccard@5 −0.022 [−0.065, 0.000], Jaccard@10 +0.026 [−0.002, +0.061],
+  Jaccard@20 −0.038 [−0.067, −0.010], Spearman −0.023 [−0.025, −0.021], Kendall
+  −0.061 [−0.066, −0.057]. Both find the same top features (Spearman 0.95 between
+  their mean importances). DASH keeps a PR-AUC advantage (0.582 vs 0.563) and costs
+  about 13 times more (66 vs 5 minutes per replicate on the same laptop).
+- So on IEEE-CIS, DASH's stability comes from averaging many models, not from its
+  hyperparameter diversity, which matches the synthetic result and the DASH
+  authors' own remark that seed averaging suffices for stability alone.
 
 ## DASH reference method
 
