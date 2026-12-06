@@ -8,7 +8,7 @@ Candidate methods (shapstab/methods/) must not import and override these
 values; they receive data and seeds from the engine.
 """
 
-PROTOCOL_VERSION = "0.4.0"
+PROTOCOL_VERSION = "0.5.0"
 
 # ── Synthetic data (dev split) ────────────────────────────────────────────────
 DATA_SEED = 20261203
@@ -34,7 +34,16 @@ SPLIT_FRACTIONS = {"train": 0.60, "val": 0.15, "test": 0.15, "explain": 0.10}
 # sample of IEEE_EXPLAIN_ROWS from the explain window, as in the thesis.
 IEEE_CONFIRM_FRACTION = 0.15
 IEEE_EXPLAIN_ROWS = 10_000
-DATASETS = ("synthetic", "ieee_cis")
+
+# ── IBM AMLworld HI-Small (real-world-like synthetic AML data, v0.5) ─────────
+# Same temporal design as IEEE-CIS. Days after AML_LAST_DAY are dropped: they
+# hold only the generator's pattern completions (59% laundering).
+AML_FILE = "HI-Small_Trans.csv"
+AML_LAST_DAY = "2022-09-10"
+AML_CONFIRM_FRACTION = 0.15
+AML_EXPLAIN_ROWS = 10_000
+
+DATASETS = ("synthetic", "ieee_cis", "amlworld")
 
 # ── Confirmation split ───────────────────────────────────────────────────────
 # The confirmation data and model seeds are derived from a secret that is NOT in
