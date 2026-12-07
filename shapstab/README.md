@@ -159,6 +159,8 @@ lineage groups; SHAP on a stratified 10,000-row sample (11 laundering rows).
 | single_xgb (#14) | 0.694 | 0.786 | 0.921 | 0.960 | 0.779 | 0.527 | yes |
 | single_xgb, class_weight (#15) | 0.810 | 0.800 | 0.887 | 0.967 | 1.000 | 0.321 | no (PR-AUC, fidelity) |
 | seed_ensemble, m=5 (#16) | 0.851 | 0.917 | 0.945 | 0.987 | 0.847 | 0.540 | yes |
+| seed_ensemble, m=30 (#17) | 0.978 | 1.000 | 0.954 | 0.997 | 0.978 | 0.543 | yes |
+| dash, K=30, path (#18) | 0.800 | 0.916 | 0.931 | 0.985 | 0.880 | 0.510 | no (PR-AUC) |
 
 - Top-5 instability of a single model is the same as on IEEE-CIS (0.715) and in
   the thesis (0.692).
@@ -170,6 +172,26 @@ lineage groups; SHAP on a stratified 10,000-row sample (11 laundering rows).
   95% CI +0.063 to +0.249; Jaccard@10 +0.131) and slightly improves PR-AUC.
 - The deletion gap is large here (0.30 PR-AUC), so the rankings are faithful
   to what the model uses.
+- The 30-seed ensemble (#17, dataset trial #4, admissible) is the most stable
+  method on AMLworld: Jaccard@5 +0.284 over a single model (95% CI +0.200 to
+  +0.352), Jaccard@10 1.000 (identical top 10 in all 30 replicates), Spearman
+  0.997. PR-AUC 0.543. About 10 minutes per replicate on AC power.
+- DASH (#18, dataset trial #5) is **inadmissible**: mean PR-AUC 0.510 against
+  the baseline's 0.527, below the 0.01 non-inferiority margin, with a large
+  spread across replicates (±0.019). On IEEE-CIS its tuned models were better
+  predictors than the fixed baseline; here they are worse. It is more stable
+  than a single model (Jaccard@5 +0.107, CI +0.025 to +0.189).
+- DASH − 30-seed ensemble, post-hoc bootstrap on the stored importances (same
+  procedure as the engine, not a ledger entry): Jaccard@5 −0.177 [−0.240,
+  −0.099], Jaccard@10 −0.084 [−0.098, −0.055], Jaccard@20 −0.023 [−0.041,
+  −0.009], Spearman −0.012 [−0.013, −0.010], Kendall −0.054 [−0.060, −0.049],
+  group Jaccard@5 −0.098 [−0.184, −0.021]. With the same number of explained
+  models the ensemble is more stable on every metric. Both methods agree on the
+  top features (Spearman 0.965 between their mean importances). DASH took about
+  24 minutes per replicate (12 hours in total), the ensemble about 10.
+- Across IEEE-CIS and AMLworld, averaging over seeds gives at least the
+  stability of DASH, at a fraction of the cost and without the risk to
+  predictive performance.
 
 ## DASH reference method
 
