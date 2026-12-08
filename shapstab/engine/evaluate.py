@@ -56,6 +56,7 @@ def run_replicates(method: Method, data: DataSplits, n_rep: int, seed_base: int,
             "informative_share_top5": float(np.mean(
                 [data.groups[f] in data.informative_groups for f in M.top_k(imp, 5)]))
             if data.informative_groups else float("nan"),
+            "info": out.info,
         })
     return {"replicates": reps}
 

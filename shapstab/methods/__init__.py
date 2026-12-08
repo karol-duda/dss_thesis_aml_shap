@@ -7,4 +7,6 @@ here under a unique name, e.g.
     REGISTRY = {MyMethod.name: MyMethod}
 """
 
-REGISTRY: dict = {}
+from .rank_intervals import RankIntervals
+
+REGISTRY: dict = {RankIntervals.name: RankIntervals}

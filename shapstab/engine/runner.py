@@ -9,6 +9,7 @@ from pathlib import Path
 from . import config as C
 from . import evaluate as E
 from . import ledger, manifest
+from . import rank_eval as R
 from .baselines import BASELINES
 from .data import load_confirm, load_dev, read_confirm_secret
 
@@ -75,6 +76,14 @@ def run(method_name: str, params: dict, split: str = "dev", n_rep: int = C.N_REP
         cand_sum = E.summarise(cand_res, data.groups, seed_offset=1)
 
     g = E.guards(cand_sum, base_sum)
+    rank = None
+    if any((r["info"] or {}).get("rank_intervals") is not None for r in cand_res["replicates"]):
+        log(f"[{split}] rank reference: {C.RANK_REF_MODELS} models on reserved seeds ...")
+        ref = R.reference(data, seed_base + C.RANK_REF_SEED_OFFSET, log=log)
+        rank = R.evaluate(cand_res["replicates"], ref, data.features)
+        g.pop("all_passed")
+        g["rank_coverage"] = rank["guard"]
+        g["all_passed"] = all(g.values())
     cmp = None if is_baseline else E.compare(cand_sum, base_sum)
     prior_dev_trials = sum(1 for e in ledger.read(ledger_path)
                            if e.get("split") == "dev" and e.get("dataset", "synthetic") == dataset)
@@ -96,6 +105,8 @@ def run(method_name: str, params: dict, split: str = "dev", n_rep: int = C.N_REP
         "baseline_summary": _public(base_sum),
         "guards": g,
         "comparison": cmp,
+        "rank_evaluation": None if rank is None else
+            {k: v for k, v in rank.items() if k != "per_replicate"},
         "admissible": admissible,
         "dev_trial_number": prior_dev_trials + (1 if split == "dev" else 0),
     }
@@ -104,7 +115,8 @@ def run(method_name: str, params: dict, split: str = "dev", n_rep: int = C.N_REP
     detail = {**record, "ledger_index": entry["index"],
               "candidate_importances": E.importance_table(cand_res).round(6).to_dict(),
               "candidate_replicates": [
-                  {k: v for k, v in r.items() if k != "importance"} for r in cand_res["replicates"]]}
+                  {k: v for k, v in r.items() if k != "importance"} for r in cand_res["replicates"]],
+              "rank_per_replicate": None if rank is None else rank["per_replicate"]}
     run_file = ledger_path.parent / "runs" / f"{entry['index']:04d}_{dataset}_{split}_{cand.name}.json"
     run_file.parent.mkdir(parents=True, exist_ok=True)
     run_file.write_text(json.dumps(detail, indent=1, default=float) + "\n")
@@ -136,6 +148,17 @@ def format_report(res: dict) -> str:
         lines.append(f"{k:<24}{o[k]['mean']:>9.4f} ± {o[k]['std']:.4f}   baseline {bo[k]['mean']:.4f}")
     lines.append(f"{'local_acc_err_max':<24}{o['local_acc_err_max']:>9.2e}")
     lines.append("")
+    if res.get("rank_evaluation"):
+        rs = res["rank_evaluation"]["summary"]
+        lines.append(f"Rank intervals (target: top-{C.RANK_EVAL_DEPTH} of "
+                     f"{res['rank_evaluation']['reference']['n_models']} reference models, "
+                     f"nominal {C.RANK_LEVEL:.2f})")
+        for k, v in rs.items():
+            if isinstance(v, dict):
+                lines.append(f"  {k:<28}{v['mean']:>8.3f}  [{v['ci95'][0]:.3f}, {v['ci95'][1]:.3f}]")
+            else:
+                lines.append(f"  {k:<28}{v:>8.3f}")
+        lines.append("")
     lines.append("Guards: " + ", ".join(f"{k}={'PASS' if v else 'FAIL'}" for k, v in res["guards"].items()))
     lines.append(f"ADMISSIBLE: {res['admissible']}   (dev trial #{res['dev_trial_number']})")
     lines.append(f"Details: {res['run_file']}")

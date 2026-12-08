@@ -79,8 +79,12 @@ zatrzymuję się tutaj i proponuję wersję v0.6.0:
 
 1. Silnik zapisuje dla każdej replikacji macierz G (m × p) ważności
    poszczególnych modeli oraz `info` metody.
-2. **Wzorzec:** dla replikacji r rangi θ liczymy z modeli wszystkich *innych*
-   replikacji, czyli 29·m modeli z rozłącznymi seedami.
+2. **Wzorzec:** silnik sam trenuje 100 modeli referencyjnych na
+   zarezerwowanych seedach (seed_base + 200 000 + i), których nie używa żadna
+   replikacja, i z nich liczy rangi θ. Metoda nie ma więc wpływu na wzorzec.
+   Jest to zmiana względem pierwszej wersji szkicu, która brała modele z innych
+   replikacji: wtedy wzorzec pochodziłby z modeli zbudowanych przez metodę.
+   Koszt: ~20 min na IEEE-CIS i ~30 min na AMLworld na przebieg.
 3. **Nowe metryki** (średnie po 30 replikacjach z bootstrapem):
    - pokrycie symultaniczne: czy wszystkie rangi wzorca leżą w przedziałach;
      nominalnie ≥ 0.9;
@@ -99,6 +103,27 @@ zatrzymuję się tutaj i proponuję wersję v0.6.0:
 6. **Ograniczenie:** wzorzec z 29·m modeli też ma szum. Przy prawdziwym remisie
    (card1/D2) jego ranga jest losowa. Dlatego dodatkowo raportuję pokrycie
    względem przedziału wzorca, czyli przecięcie przedziałów.
+
+### Poprawka po teście dymnym (przed jakimkolwiek przebiegiem w ledgerze)
+
+Pierwsza wersja max-t liczyła błąd standardowy od nowa w każdej próbie
+bootstrapowej. Przy małym m próby z kilkoma różnymi modelami mają prawie zerowy
+błąd standardowy, więc wartość krytyczna wyszła 859, a przedziały były
+trywialne, [1, p]. Poprawiona wersja używa błędu standardowego z pełnej próby,
+tak jak w konstrukcji Mogstada i in.
+
+Symulacja gaussowska (p=30, jeden prawie-remis, 200 powtórzeń, nominalnie 0.90):
+
+| m | max-t pokrycie | max-t szerokość | Holm pokrycie | Holm szerokość |
+|---|---|---|---|---|
+| 5 | 0.655 | 6.8 | 1.000 | 25.7 |
+| 10 | 0.975 | 6.6 | 1.000 | 10.3 |
+| 30 | 1.000 | 4.7 | 0.995 | 4.8 |
+
+Wniosek: max-t przy m=5 zaniża pokrycie (bootstrap z 5 obserwacji). Od m=10
+pokrycie jest co najmniej nominalne, a przedziały są wyraźnie węższe niż w
+metodzie Holma. To wstępna odpowiedź na PB4, którą muszą potwierdzić prawdziwe
+dane.
 
 ## 5. Koszt (MacBook Air M2, na zasilaczu)
 

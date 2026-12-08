@@ -8,7 +8,7 @@ Candidate methods (shapstab/methods/) must not import and override these
 values; they receive data and seeds from the engine.
 """
 
-PROTOCOL_VERSION = "0.5.0"
+PROTOCOL_VERSION = "0.6.0"
 
 # ── Synthetic data (dev split) ────────────────────────────────────────────────
 DATA_SEED = 20261203
@@ -91,6 +91,19 @@ LOCAL_ACCURACY_TOL = 1e-3       # |sum(phi) + base - margin|, margin units
 MAX_NORMALISED_ENTROPY = 0.98   # 1.0 = all features equally important
 MIN_NONZERO_FEATURES = 5
 PERF_NONINFERIORITY_MARGIN = 0.01   # PR-AUC, absolute, vs baseline
+
+# ── Rank-interval evaluation (v0.6) ──────────────────────────────────────────
+# Applies only to methods that report rank intervals in
+# ReplicateOutput.info["rank_intervals"] (feature -> [lo, hi], rank 1 = most
+# important). The target is theta_j = E_seed[mean_i |phi_ij|] for the
+# protocol's XGBoost. The engine estimates it from its own RANK_REF_MODELS
+# models, trained on seeds no candidate replicate uses, and checks whether the
+# reported intervals cover the reference ranks.
+RANK_LEVEL = 0.90               # nominal simultaneous coverage a method must claim
+RANK_EVAL_DEPTH = 30            # coverage is judged on the reference top-30 features
+RANK_REF_MODELS = 100
+RANK_REF_SEED_OFFSET = 200_000  # baseline uses +0, candidates +100_000
+RANK_REF_LEVEL = 0.95           # reference's own bootstrap rank interval (tie-aware coverage)
 FIDELITY_FLOOR_RATIO = 0.80         # deletion gap >= 0.8 * baseline gap
 
 BASELINE_METHOD = "single_xgb"
