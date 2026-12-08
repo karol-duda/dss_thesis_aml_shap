@@ -1,9 +1,9 @@
-# Podsumowanie follow-upu: shapstab (stan na 2026-12-07)
+# Podsumowanie follow-upu: shapstab (stan na 2026-12-08)
 
 Follow-up pracy magisterskiej o niestabilności rankingów SHAP między seedami
 XGBoost. Zbudowano zamrożony silnik ewaluacyjny `shapstab` i przetestowano w nim
 metody stabilizacji SHAP na trzech zbiorach: syntetycznym, IEEE-CIS i IBM AMLworld
-HI-Small. Wszystkie liczby pochodzą z `results/ledger.jsonl` (wpisy #0–#18) i
+HI-Small. Wszystkie liczby pochodzą z `results/ledger.jsonl` (wpisy #0–#26) i
 `results/runs/`. Szczegóły protokołu i pełne tabele są w `shapstab/README.md`.
 
 ## 1. Najważniejsze wnioski
@@ -15,6 +15,8 @@ HI-Small. Wszystkie liczby pochodzą z `results/ledger.jsonl` (wpisy #0–#18) i
 2. **Uśrednianie seedów to najprostsza skuteczna metoda.** Ensemble 5 seedów
    poprawia stabilność na wszystkich trzech zbiorach i nie pogarsza PR-AUC.
    Ensemble 30 seedów daje Jaccard@5 1.000 na IEEE-CIS i 0.978 na AMLworld.
+   Krzywa stabilności w zależności od m (sekcja 3) pokazuje szybki wzrost do
+   m≈10 i nasycenie przy m=20–30. PR-AUC nie zależy od m.
 3. **DASH nie daje stabilności ponad to, co daje samo uśrednianie.** Przy tej
    samej liczbie wyjaśnianych modeli (30) ensemble seedów jest co najmniej tak
    stabilny jak DASH na IEEE-CIS. Na AMLworld jest stabilniejszy na każdej
@@ -25,7 +27,14 @@ HI-Small. Wszystkie liczby pochodzą z `results/ledger.jsonl` (wpisy #0–#18) i
    (+0.173 Jaccard@5) nie replikuje się na IEEE-CIS (−0.041, CI obejmuje 0).
    Na AMLworld stabilność rośnie, ale PR-AUC spada z 0.527 do 0.321. Za każdym
    razem przebieg jest niedopuszczalny.
-5. **Nowości naukowej w samym uśrednianiu nie ma.** Przegląd literatury (DASH,
+5. **Top-k nie zawsze da się ustabilizować.** Na IEEE-CIS Jaccard@10 spada z
+   0.933 (m=10) do 0.906 (m=30). Na 10. miejscu są dwie cechy o niemal równej
+   ważności (card1 0.0770, D2 0.0769), więc każda trafia do top-10 w mniej
+   więcej połowie replikacji. Uśrednianie zbiega do prawdziwego rankingu, a
+   remis na progu k zostaje. Wtedy trzeba raportować niepewność rang, a nie
+   próbować jej usunąć. To mocny argument za kierunkiem badań z punktu 4
+   w sekcji 5.
+6. **Nowości naukowej w samym uśrednianiu nie ma.** Przegląd literatury (DASH,
    RID, Ley i in.) już to opisuje. Wkładem follow-upu jest rzetelna, wspólna
    ewaluacja na prawdziwych danych z czasowymi podziałami: rozłączne seedy,
    bootstrap na poziomie modeli, warunki dopuszczenia (guardy) i ledger z
@@ -82,6 +91,23 @@ HI-Small. Wszystkie liczby pochodzą z `results/ledger.jsonl` (wpisy #0–#18) i
 | 17 | seed_ensemble m=30 | 0.978 | 1.000 | 0.954 | 0.997 | 0.978 | 0.543 | tak |
 | 18 | DASH K=30 (path) | 0.800 | 0.916 | 0.931 | 0.985 | 0.880 | 0.510 | nie (PR-AUC) |
 
+### Stabilność a liczba uśrednianych modeli m (#19–#26 plus punkty powyżej)
+
+![Stabilność a m](figures/stability_vs_m.png)
+
+| m | IEEE J@5 | IEEE J@10 | IEEE Spearman | AML J@5 | AML J@10 | AML Spearman |
+|---|---|---|---|---|---|---|
+| 1 | 0.715 | 0.826 | 0.834 | 0.694 | 0.786 | 0.960 |
+| 2 | 0.763 | 0.826 | 0.893 | 0.771 | 0.815 | 0.975 |
+| 3 | 0.826 | 0.872 | 0.917 | 0.833 | 0.868 | 0.981 |
+| 5 | 0.810 | 0.882 | 0.943 | 0.851 | 0.917 | 0.987 |
+| 10 | 0.841 | 0.933 | 0.965 | 0.936 | 0.965 | 0.993 |
+| 20 | 0.957 | 0.908 | 0.979 | 0.938 | 1.000 | 0.996 |
+| 30 | 1.000 | 0.906 | 0.985 | 0.978 | 1.000 | 0.997 |
+
+Wszystkie przebiegi są dopuszczalne. Baseline na IEEE-CIS jest identyczny w
+v0.4.0 i v0.5.0, więc punkty z obu wersji można porównywać.
+
 ### DASH − ensemble 30 seedów (post-hoc, ten sam bootstrap, poza ledgerem)
 
 | Metryka | IEEE-CIS (#12 − #13) | AMLworld (#18 − #17) |
@@ -98,8 +124,8 @@ Obie metody wskazują te same najważniejsze cechy: korelacja Spearmana
 
 ## 4. Liczba prób i zastrzeżenia
 
-- **Liczba prób na zbiorze dev:** 9 (synthetic, wliczając v0.1.0), 5 (IEEE-CIS)
-  i 5 (AMLworld). Żadna metoda nie była strojona pod te wyniki. Mimo to
+- **Liczba prób na zbiorze dev:** 9 (synthetic, wliczając v0.1.0), 9 (IEEE-CIS)
+  i 9 (AMLworld). Na każdym prawdziwym zbiorze 4 z nich to punkty krzywej m. Żadna metoda nie była strojona pod te wyniki. Mimo to
   wszystkie wnioski dotyczą zbioru dev i **nie przeszły jeszcze potwierdzenia**
   na zbiorze zatrzymanym. Uruchomienie potwierdzenia to decyzja człowieka.
 - Porównania DASH − ensemble są post-hoc: liczone tą samą procedurą co w
@@ -123,8 +149,7 @@ Obie metody wskazują te same najważniejsze cechy: korelacja Spearmana
 
 1. **Potwierdzenie** (decyzja człowieka): `--split confirm` dla single_xgb,
    seed_ensemble m=5 i m=30 na IEEE-CIS i AMLworld.
-2. **Krzywa stabilność a liczba modeli m** (np. m = 1, 2, 3, 5, 10, 20, 30).
-   Pokaże, ile modeli wystarcza do stabilnego top-k i jak to zależy od zbioru.
+2. (zrobione: krzywa stabilności w zależności od m, #19–#26)
 3. **Tańsze uśrednianie:** jeden model z wieloma podpróbkami albo wyjaśnienia
    z mniejszej liczby drzew. Wszystkie te warianty trzeba porównywać z
    ensemble seedów przy tym samym koszcie.

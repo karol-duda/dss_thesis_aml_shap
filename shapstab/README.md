@@ -62,7 +62,7 @@ by changing how it is measured. Background and design rationale:
 | 0.2.1 | — | Fidelity guard also fails when the baseline's deletion gap is not positive. No effect on #3–#5 (baseline gap 0.126). |
 | 0.3.0 | #6 | DASH added as a reference method (see below). Margin computation refactored; no effect on single_xgb / seed_ensemble. |
 | 0.4.0 | #9–#13 | IEEE-CIS adapter (`--dataset ieee_cis`): temporal splits, last 15% held out, past-only features. |
-| 0.5.0 | #14– | AMLworld HI-Small adapter (`--dataset amlworld`): 30 past-only account features at minute resolution, days after 10 Sept dropped (pattern-completion artefact, 59% laundering), USD rates from day-1 cross-currency transfers. |
+| 0.5.0 | #14–#26 | AMLworld HI-Small adapter (`--dataset amlworld`): 30 past-only account features at minute resolution, days after 10 Sept dropped (pattern-completion artefact, 59% laundering), USD rates from day-1 cross-currency transfers. |
 | 0.3.1 | #7–#8 | DASH `explainer` option (`path` control); per-replicate progress log (run with `python -u` to see it live). |
 
 ## Reference results (v0.2.0, dev, 30 replicates)
@@ -192,6 +192,43 @@ lineage groups; SHAP on a stratified 10,000-row sample (11 laundering rows).
 - Across IEEE-CIS and AMLworld, averaging over seeds gives at least the
   stability of DASH, at a fraction of the cost and without the risk to
   predictive performance.
+
+## Stability vs number of averaged seeds (dev, 30 replicates)
+
+Seed ensembles with m = 1, 2, 3, 5, 10, 20, 30 on both real datasets. m=1 is
+`single_xgb`. New runs are #19–#26 (dataset trials #6–#9 on each dataset); the
+other points are #9, #11 and #13 (IEEE-CIS, v0.4.0) and #14, #16 and #17
+(AMLworld). All runs are admissible. The IEEE-CIS points mix v0.4.0 and
+v0.5.0, but the single-model baseline is identical under both (Jaccard@5
+0.7151, Spearman 0.8344, PR-AUC 0.5586), so the points are comparable.
+
+![Stability vs m](../reports/figures/stability_vs_m.png)
+
+| m | IEEE J@5 | IEEE J@10 | IEEE Spearman | AML J@5 | AML J@10 | AML Spearman |
+|---|---|---|---|---|---|---|
+| 1 (#9 / #14) | 0.715 | 0.826 | 0.834 | 0.694 | 0.786 | 0.960 |
+| 2 (#19 / #22) | 0.763 | 0.826 | 0.893 | 0.771 | 0.815 | 0.975 |
+| 3 (#20 / #23) | 0.826 | 0.872 | 0.917 | 0.833 | 0.868 | 0.981 |
+| 5 (#11 / #16) | 0.810 | 0.882 | 0.943 | 0.851 | 0.917 | 0.987 |
+| 10 (#21 / #24) | 0.841 | 0.933 | 0.965 | 0.936 | 0.965 | 0.993 |
+| 20 (#25 / #26) | 0.957 | 0.908 | 0.979 | 0.938 | 1.000 | 0.996 |
+| 30 (#13 / #17) | 1.000 | 0.906 | 0.985 | 0.978 | 1.000 | 0.997 |
+
+- Spearman rises steadily with m on both datasets. Top-k Jaccard rises
+  quickly up to m≈10 and is near its ceiling by m=20–30.
+- PR-AUC does not change with m (0.560–0.563 on IEEE-CIS, 0.534–0.543 on
+  AMLworld), so stability comes for free in predictive terms. Cost grows
+  roughly linearly in m.
+- Top-k Jaccard is not monotone in m. On IEEE-CIS, Jaccard@10 falls from 0.933
+  (m=10) to 0.906 (m=30). The cause is a near-tie at the cut-off: in the
+  30-seed ensemble, card1 and D2 have mean importance 0.0770 and 0.0769 at ranks
+  10–11 and each enters the top 10 in about half of the replicates. Averaging
+  converges to the population ranking, and when that ranking has a tie at k, no
+  amount of averaging makes the top-k set stable. Rank uncertainty must then be
+  reported rather than removed.
+- DASH K=30 sits between the 10- and 30-seed ensembles on IEEE-CIS. On AMLworld
+  its Jaccard@5 (0.800) is below the 5-seed ensemble's (0.851); this difference
+  is not bootstrap-tested.
 
 ## DASH reference method
 
