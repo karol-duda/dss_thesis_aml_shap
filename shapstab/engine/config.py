@@ -91,7 +91,6 @@ LOCAL_ACCURACY_TOL = 1e-3       # |sum(phi) + base - margin|, margin units
 MAX_NORMALISED_ENTROPY = 0.98   # 1.0 = all features equally important
 MIN_NONZERO_FEATURES = 5
 PERF_NONINFERIORITY_MARGIN = 0.01   # PR-AUC, absolute, vs baseline
-
 FIDELITY_FLOOR_RATIO = 0.80         # deletion gap >= 0.8 * baseline gap
 
 # ── Rank-interval evaluation (v0.6) ──────────────────────────────────────────
