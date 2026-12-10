@@ -26,10 +26,13 @@ shows.
 > figures reported in the thesis. They match the notebook outputs, but read them
 > together with that file.
 
-> **Follow-up (after the thesis): [shapstab](#follow-up-shapstab-a-frozen-benchmark-for-shap-stability).**
-> A tamper-evident benchmark for SHAP stability methods, run on IEEE-CIS and IBM
-> AMLworld. It adds rank intervals that say which top-k positions are certain
-> across retraining seeds and which are not.
+> **Follow-up (after the thesis).**
+> - **[shapsure](https://github.com/karol-duda/shapsure)**: a pip-installable
+>   library that came out of this work. It adds rank intervals to any XGBoost or
+>   LightGBM model's SHAP ranking.
+> - **[shapstab](#follow-up-shapstab-a-frozen-benchmark-for-shap-stability)**: a
+>   tamper-evident benchmark for SHAP stability methods on IEEE-CIS and IBM
+>   AMLworld, where the method was validated.
 
 ---
 
@@ -39,6 +42,10 @@ After the thesis I rebuilt the stability study as a small evaluation engine,
 `shapstab`, which fixes the methodological problems listed in
 [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md). Full protocol, every run and all
 caveats are in **[shapstab/README.md](shapstab/README.md)**.
+
+**Use it on your own model:** the rank intervals are packaged as
+[shapsure](https://github.com/karol-duda/shapsure)
+(`pip install "shapsure[xgboost,plot] @ git+https://github.com/karol-duda/shapsure"`).
 
 **Why it matters in practice**
 - **Retraining.** Fraud and AML models are retrained regularly, and the top SHAP
