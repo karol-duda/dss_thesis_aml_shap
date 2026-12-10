@@ -1,9 +1,9 @@
-# Podsumowanie follow-upu: shapstab (stan na 2026-12-08)
+# Podsumowanie follow-upu: shapstab (stan na 2026-12-10)
 
 Follow-up pracy magisterskiej o niestabilności rankingów SHAP między seedami
 XGBoost. Zbudowano zamrożony silnik ewaluacyjny `shapstab` i przetestowano w nim
 metody stabilizacji SHAP na trzech zbiorach: syntetycznym, IEEE-CIS i IBM AMLworld
-HI-Small. Wszystkie liczby pochodzą z `results/ledger.jsonl` (wpisy #0–#26) i
+HI-Small. Wszystkie liczby pochodzą z `results/ledger.jsonl` (wpisy #0–#28) i
 `results/runs/`. Szczegóły protokołu i pełne tabele są w `shapstab/README.md`.
 
 ## 1. Najważniejsze wnioski
@@ -34,7 +34,16 @@ HI-Small. Wszystkie liczby pochodzą z `results/ledger.jsonl` (wpisy #0–#26) i
    remis na progu k zostaje. Wtedy trzeba raportować niepewność rang, a nie
    próbować jej usunąć. To mocny argument za kierunkiem badań z punktu 4
    w sekcji 5.
-6. **Nowości naukowej w samym uśrednianiu nie ma.** Przegląd literatury (DASH,
+6. **Przedziały rang między seedami działają (v0.6.0, #27–#28).** Metoda
+   `rank_intervals` (m=10, max-t, nominalnie 90%) pokrywa rangi wzorca ze 100
+   niezależnych modeli: łącznie dla top-30 1.000 na IEEE-CIS i 0.967 na
+   AMLworld. Żadna cecha nie została fałszywie uznana za „pewną w top-k”.
+   Średnia szerokość przedziału to 12 pozycji na IEEE-CIS i 4,5 na AMLworld. Na
+   IEEE-CIS ~8 z 10 cech top-10 jest pewnych w każdej replikacji, a remis
+   card1/D2 zostaje uczciwie oznaczony jako „możliwy”. Bez korekty
+   wielokrotności pokrycie spada do 0.5–0.6, a Holm daje bezużyteczne
+   przedziały przy 440 cechach (porównania post-hoc w README).
+7. **Nowości naukowej w samym uśrednianiu nie ma.** Przegląd literatury (DASH,
    RID, Ley i in.) już to opisuje. Wkładem follow-upu jest rzetelna, wspólna
    ewaluacja na prawdziwych danych z czasowymi podziałami: rozłączne seedy,
    bootstrap na poziomie modeli, warunki dopuszczenia (guardy) i ledger z
@@ -124,8 +133,8 @@ Obie metody wskazują te same najważniejsze cechy: korelacja Spearmana
 
 ## 4. Liczba prób i zastrzeżenia
 
-- **Liczba prób na zbiorze dev:** 9 (synthetic, wliczając v0.1.0), 9 (IEEE-CIS)
-  i 9 (AMLworld). Na każdym prawdziwym zbiorze 4 z nich to punkty krzywej m. Żadna metoda nie była strojona pod te wyniki. Mimo to
+- **Liczba prób na zbiorze dev:** 9 (synthetic, wliczając v0.1.0), 10 (IEEE-CIS)
+  i 10 (AMLworld). Na każdym prawdziwym zbiorze 4 z nich to punkty krzywej m, a 1 to `rank_intervals`. Żadna metoda nie była strojona pod te wyniki. Jedyna poprawka metody (max-t) powstała po teście na zbiorze syntetycznym (5 replikacji, tymczasowy ledger), przed pierwszym przebiegiem na prawdziwych danych. Mimo to
   wszystkie wnioski dotyczą zbioru dev i **nie przeszły jeszcze potwierdzenia**
   na zbiorze zatrzymanym. Uruchomienie potwierdzenia to decyzja człowieka.
 - Porównania DASH − ensemble są post-hoc: liczone tą samą procedurą co w
@@ -150,6 +159,7 @@ Obie metody wskazują te same najważniejsze cechy: korelacja Spearmana
 1. **Potwierdzenie** (decyzja człowieka): `--split confirm` dla single_xgb,
    seed_ensemble m=5 i m=30 na IEEE-CIS i AMLworld.
 2. (zrobione: krzywa stabilności w zależności od m, #19–#26)
+   (zrobione: przedziały rang przy m=10, #27–#28; do zrobienia: pokrycie a m, PB4)
 3. **Tańsze uśrednianie:** jeden model z wieloma podpróbkami albo wyjaśnienia
    z mniejszej liczby drzew. Wszystkie te warianty trzeba porównywać z
    ensemble seedów przy tym samym koszcie.

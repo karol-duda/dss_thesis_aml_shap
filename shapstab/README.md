@@ -238,6 +238,54 @@ v0.5.0, but the single-model baseline is identical under both (Jaccard@5
   its Jaccard@5 (0.800) is below the 5-seed ensemble's (0.851); this difference
   is not bootstrap-tested.
 
+## Rank intervals across seeds (v0.6.0, dev, 30 replicates, m=10)
+
+`rank_intervals`: a 10-seed ensemble that also reports simultaneous 90%
+confidence intervals for every feature's rank. Pairs of features are compared on
+the same 10 models, and the critical value is a bootstrap max-t over all pairs
+(Mogstad, Romano, Shaikh & Wilhelm 2024). The engine checks the intervals
+against the ranks from 100 reference models on reserved seeds. Design and
+literature: `reports/Projekt niepewność rang.md`. Closest prior work: Neuhof &
+Benjamini (AISTATS 2024), who give rank intervals for sampling noise in the
+data, not for retraining with another seed.
+
+| | IEEE-CIS (#27) | AMLworld (#28) |
+|---|---|---|
+| Admissible (dataset trial) | yes (#10) | yes (#10) |
+| Simultaneous coverage, reference top 30 (nominal 0.90) | 1.000 [1.000, 1.000] | 0.967 [0.900, 1.000] |
+| Simultaneous coverage, all features (not a guard) | 0.767 [0.600, 0.900] | 0.967 [0.900, 1.000] |
+| Mean interval width, top 30 | 12.0 | 4.5 |
+| Sure / possible in top 5 | 3.1 / 7.2 | 3.7 / 7.9 |
+| Sure / possible in top 10 | 8.0 / 14.2 | 7.8 / 13.2 |
+| Sure / possible in top 20 | 13.4 / 28.7 | 18.8 / 23.8 |
+| False "sure" inclusions (k = 5, 10, 20) | 0 | 0 |
+| Jaccard of the "sure" top-10 set across replicates | 0.993 | 0.931 |
+
+- Stability and PR-AUC equal those of `seed_ensemble` m=10 (#21, #24): same
+  seeds, same models. Only the intervals are new.
+- No replicate ever placed a feature in the "sure" top-k set when it was outside
+  the reference top-k. The near-tie on IEEE-CIS is handled as intended: the
+  reference ranks D2 and card1 10th and 11th with overlapping bootstrap
+  intervals, and the method leaves both "possible" rather than "sure".
+- Over all 440 IEEE-CIS features, simultaneous coverage falls to 0.767. The misses
+  are all below the reference top 30, outside the pre-registered evaluation
+  depth. Which tail features miss and why has not been analysed.
+- Post hoc (stored per-model importances, not ledger entries), other
+  constructions on the same replicates. Coverage and width are for the top 30;
+  "sure top 10" is the number of features certain to be in the top 10.
+
+  | Construction | IEEE coverage | IEEE width | IEEE sure top 10 | AML coverage | AML width | AML sure top 10 |
+  |---|---|---|---|---|---|---|
+  | max-t (method) | 1.000 | 12.0 | 8.0 | 0.967 | 4.5 | 7.7 |
+  | Holm | 1.000 | 89.8 | 3.5 | 1.000 | 6.4 | 6.2 |
+  | uncorrected t | 0.600 | 6.5 | 8.4 | 0.500 | 3.2 | 8.6 |
+  | single-model rank percentile | 0.933 | 12.2 | 8.0 | 0.833 | 5.5 | 6.6 |
+
+  Without a multiplicity correction coverage collapses. Holm is far too wide
+  with 440 features. The naive percentile of single-model ranks happens to do
+  almost as well as max-t on IEEE-CIS, but undercovers on AMLworld. Max-t is the
+  only construction that covers on both datasets with narrow intervals.
+
 ## DASH reference method
 
 `dash` re-implements DASH (Caraker, Arnold & Rhoads 2026, arXiv 2603.22346; a
