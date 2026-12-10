@@ -3,17 +3,18 @@
     "__init__.py": "aa6347337198e03707399de96ea2b56f4e2a98bf9ca2b47ea9bc1b0b872f90a8",
     "amlworld.py": "95f05aada69dfdfb60ff3b1cdf3a31c44823b7d4a47c18e283c1266c6e8feaac",
     "baselines.py": "243b223f6171b11d195cc629281d6832e949378a5df765fb03fe84ebac9d6cdd",
-    "config.py": "9f606861260638476ea8b0482e0c990c6be179b6ce06ba0a341db9a1e76b76f8",
+    "config.py": "02d61050b448ff6c0223e6d7695f306c2c24ccc2311e776d7a393e057d2bc4d8",
     "data.py": "db126250b76b114b3e78917b946f627fa084f093fa60705bb62e1635d400ab79",
-    "evaluate.py": "b89ada79c02e5942f755fa371116cafcd821a8f2eca097f66e121638d071df1f",
+    "evaluate.py": "0c85df338b029eb7318135df53fa51d5e3352b25a486b77c085f1b93c870b5f2",
     "ieee_cis.py": "5305691449432af2ccb57776fbf6bec7b183986afaec100cf152f6d1d622f398",
     "ledger.py": "0a5ba1ac1759882e014875da828cb1722823f2d712a8791df6385cefe68c3dc6",
     "manifest.py": "2b0721a9edcb8384b6a02ee42f575f3dde752855981df2601a4bf70170d480e2",
     "method_api.py": "b905c824ffb00562fc9f7e3fa2d847637f4ea4f79fafa7b942c37f8f17e1130c",
     "metrics.py": "b08c02792673b3aa5fdfca8bae24929590f6e95511ec74b07a09e0a2ff64a834",
-    "runner.py": "ad1c4880e70d78b6d126f0ef74b465d39c6a80f04e70df20e9b9eed4143e0907"
+    "rank_eval.py": "77ab0ff426eded14adc410415703146ef0c4553ed936162fee60473ed77ccc34",
+    "runner.py": "79eaa2465bb752f793af9148ca258a51f368a2e627fae44c7d99d8c7322b951a"
   },
-  "note": "v0.5.0: AMLworld HI-Small adapter (temporal splits, past-only account features, tail days after 10 Sept dropped); approved by the user",
-  "protocol_hash": "1ee650bc63af9c94",
-  "protocol_version": "0.5.0"
+  "note": "v0.6.0: rank-interval coverage evaluation (reference 100 models on reserved seeds, rank_coverage guard). Approved by the user 2026-12-10.",
+  "protocol_hash": "dfc7a4c1351730d5",
+  "protocol_version": "0.6.0"
 }

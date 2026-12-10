@@ -15,7 +15,7 @@ by changing how it is measured. Background and design rationale:
 | `results/ledger.jsonl` | append-only, via `run` | hash-chained record of every evaluation |
 | `results/runs/` | written by `run` | full per-run details |
 
-## Protocol (v0.5.0)
+## Protocol (v0.6.0)
 
 - **Data.** Synthetic, AML-like, 30,000 rows, 3.5% positives, 60 features. Eight
   informative *lineage groups*, each a source column plus two derived columns
@@ -46,6 +46,13 @@ by changing how it is measured. Background and design rationale:
      baseline's gap must itself be positive.
   5. The engine matches `MANIFEST.json`, and the full protocol was used (no reduced
      replicates or sample size).
+  6. *rank coverage* (v0.6, only for methods that report rank intervals): the
+     upper 95% CI bound of simultaneous coverage must reach 0.90. The engine trains
+     100 reference models on seeds no replicate uses (offset +200,000) and takes
+     the ranks of their mean importance θ_j = E_seed[mean_i |φ_ij|] as the target.
+     Coverage is judged on the reference top-30 features. Interval width and the
+     sizes of the "sure" and "possible" top-k sets are reported alongside, because
+     the interval [1, p] always covers.
 - **Confirmation.** `--split confirm` draws a fresh dataset and fresh model seeds
   from a secret that lives outside the repository (`$SHAPSTAB_CONFIRM_SEED` or
   `~/.shapstab/confirm_seed`). Only a human sets the secret and runs confirmation,
@@ -62,6 +69,7 @@ by changing how it is measured. Background and design rationale:
 | 0.2.1 | — | Fidelity guard also fails when the baseline's deletion gap is not positive. No effect on #3–#5 (baseline gap 0.126). |
 | 0.3.0 | #6 | DASH added as a reference method (see below). Margin computation refactored; no effect on single_xgb / seed_ensemble. |
 | 0.4.0 | #9–#13 | IEEE-CIS adapter (`--dataset ieee_cis`): temporal splits, last 15% held out, past-only features. |
+| 0.6.0 | #27– | Rank-interval evaluation (`engine/rank_eval.py`) and the `rank_coverage` guard for methods that report rank intervals; the engine stores each method's `info`. No effect on existing methods. Design: `reports/Projekt niepewność rang.md`. |
 | 0.5.0 | #14–#26 | AMLworld HI-Small adapter (`--dataset amlworld`): 30 past-only account features at minute resolution, days after 10 Sept dropped (pattern-completion artefact, 59% laundering), USD rates from day-1 cross-currency transfers. |
 | 0.3.1 | #7–#8 | DASH `explainer` option (`path` control); per-replicate progress log (run with `python -u` to see it live). |
 
