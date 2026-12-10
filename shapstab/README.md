@@ -308,11 +308,16 @@ replicate takes about 1 minute on a laptop CPU, so a full run takes about 35 min
 
 ## Usage
 
+Real data are not in the repository; see *Quick start* in the
+[top-level README](../README.md) for where to download them and where to put
+the files.
+
 ```bash
-uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python xgboost==3.2.0 shap==0.51.0 scikit-learn pandas numpy scipy pytest
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python xgboost==3.2.0 shap==0.51.0 scikit-learn==1.9.1 pandas==3.1.2 numpy==2.5.5 scipy==1.18.1 pytest
 .venv/bin/python -m pytest -q tests
 .venv/bin/python -m shapstab list
 .venv/bin/python -m shapstab run --method seed_ensemble --param m=5
+.venv/bin/python -m shapstab run --dataset amlworld --method rank_intervals --param m=10
 .venv/bin/python -m shapstab verify
 ```
 
@@ -326,11 +331,9 @@ whose `sigmoid(margin)` they add up to, and register it in
 - Tamper-*evidence*, not tamper-*proofing*: an agent with shell access can still
   edit files or set the confirmation secret. The manifest, the hash chain and git
   history make that visible; the rules in `CLAUDE.md` forbid it.
-- Synthetic data only. Real-data adapters (IBM AMLworld, SAML-D, IEEE-CIS) must
-  use a temporal split and past-only feature engineering (KNOWN_ISSUES B1).
-- The baselines use path-dependent TreeSHAP, while DASH uses interventional SHAP.
-  A DASH-vs-baseline difference therefore mixes the aggregation effect with the
-  explainer effect. Interventional variants of the baselines are a planned control.
-- DASH is a re-implementation, not the authors' package, and runs at reduced
-  scale (M=50, K=10 instead of M=200, K=30). A novelty claim should also be checked
-  against the authors' own code.
+- Two real datasets (IEEE-CIS, AMLworld HI-Small) and one model family (XGBoost
+  with fixed hyperparameters). All reported results are on the development split;
+  no confirmation run has been made.
+- DASH is a re-implementation, not the authors' package, with M=50 models
+  instead of the paper's 200. Its default explainer is interventional SHAP; the
+  runs on real data (#12, #18) use `explainer=path`, as the baselines do.

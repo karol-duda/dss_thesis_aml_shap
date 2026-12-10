@@ -40,6 +40,24 @@ After the thesis I rebuilt the stability study as a small evaluation engine,
 [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md). Full protocol, every run and all
 caveats are in **[shapstab/README.md](shapstab/README.md)**.
 
+**Why it matters in practice**
+- **Retraining.** Fraud and AML models are retrained regularly, and the top SHAP
+  features shift each time. Without a measure of seed noise, nobody can tell real
+  drift from a different random seed. Rank intervals separate the two: a change
+  outside the interval is real.
+- **Model validation.** Validation teams test accuracy but rarely test whether
+  explanations repeat. The protocol here is a ready-made check that a model risk
+  team can run before deployment.
+- **Decision reasons.** Explanations end up in AML alert narratives and in the
+  reason codes behind credit decisions. If a reason depends on the seed, it is
+  partly arbitrary. The intervals show which reasons are safe to state as certain.
+- **Cheap to adopt.** For a batch model, training 10–20 seeds instead of one and
+  averaging their SHAP values costs minutes and keeps PR-AUC.
+
+The data are public benchmarks because real bank data cannot be published.
+AMLworld is IBM's simulator built for AML research. The engine works with any
+XGBoost model, so it can be pointed at in-house data.
+
 **How it is built**
 - **Frozen protocol.** Data splits, metrics and guards live in `shapstab/engine/`,
   which is hashed into `MANIFEST.json`. Every run is appended to a hash-chained
@@ -76,6 +94,31 @@ caveats are in **[shapstab/README.md](shapstab/README.md)**.
 ![Stability vs number of seeds](reports/figures/stability_vs_m.png)
 
 ![Rank intervals](reports/figures/rank_intervals.png)
+
+**Quick start**
+
+```bash
+git clone https://github.com/karol-duda/dss_thesis_aml_shap.git
+cd dss_thesis_aml_shap
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python xgboost==3.2.0 shap==0.51.0 scikit-learn==1.9.1 pandas==3.1.2 numpy==2.5.5 scipy==1.18.1 pytest
+.venv/bin/python -m shapstab list                       # available methods
+.venv/bin/python -m shapstab run --method rank_intervals --replicates 3   # synthetic data, no download, ~2 min
+```
+
+A run with fewer than 30 replicates is marked inadmissible: it is a demo, not a
+result. Every run is appended to `results/ledger.jsonl`, so for experiments use a
+fresh clone or a branch. To use the real data, download it yourself (its licences
+do not allow redistribution) and add `--dataset ieee_cis` or `--dataset amlworld`:
+
+| Dataset | Source | Put these files in |
+|---|---|---|
+| IEEE-CIS | [Kaggle competition](https://www.kaggle.com/c/ieee-fraud-detection) (accept the rules first) | `data/raw/ieee-cis/`: `train_transaction.csv`, `train_identity.csv` |
+| AMLworld HI-Small | [IBM AML-Data](https://github.com/IBM/AML-Data) (links to the Kaggle copy) | `data/raw/amlworld/`: `HI-Small_Trans.csv` |
+
+A full 30-replicate run on real data takes 1–5 hours on a laptop for the seed
+ensembles and rank intervals, and 12–35 hours for DASH. To add your own method, see
+[shapstab/README.md](shapstab/README.md#usage).
 
 **Limitations.**
 - All results come from the development split.
