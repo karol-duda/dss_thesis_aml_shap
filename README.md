@@ -26,6 +26,67 @@ shows.
 > figures reported in the thesis. They match the notebook outputs, but read them
 > together with that file.
 
+> **Follow-up (after the thesis): [shapstab](#follow-up-shapstab-a-frozen-benchmark-for-shap-stability).**
+> A tamper-evident benchmark for SHAP stability methods, run on IEEE-CIS and IBM
+> AMLworld. It adds rank intervals that say which top-k positions are certain
+> across retraining seeds and which are not.
+
+---
+
+## Follow-up: shapstab, a frozen benchmark for SHAP stability
+
+After the thesis I rebuilt the stability study as a small evaluation engine,
+`shapstab`, which fixes the methodological problems listed in
+[docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md). Full protocol, every run and all
+caveats are in **[shapstab/README.md](shapstab/README.md)**.
+
+**How it is built**
+- **Frozen protocol.** Data splits, metrics and guards live in `shapstab/engine/`,
+  which is hashed into `MANIFEST.json`. Every run is appended to a hash-chained
+  ledger (`results/ledger.jsonl`, 29 runs). Methods may only be added in
+  `shapstab/methods/`. The same rules apply to AI coding agents working in the
+  repository (`CLAUDE.md`).
+- **Real data, no leakage.** Temporal splits, the last 15% of time held out, and
+  only past-only features: IEEE-CIS (590k payments, 440 features) and IBM
+  AMLworld HI-Small (3.9M transfers, 0.08% laundering).
+- **Fair comparisons.** 30 replicates with disjoint seeds, a model-level bootstrap
+  for 95% CIs, and guards against gaming. A method only counts if it keeps PR-AUC
+  within 0.01 of the baseline, keeps faithful attributions (deletion test), and is
+  not trivially flat.
+
+**What I found** (development split; the held-out confirmation runs have not been done yet)
+
+1. **The thesis result replicates without leakage.** A single model's top-5 SHAP
+   features agree across seeds at Jaccard 0.715 on IEEE-CIS and 0.694 on
+   AMLworld (thesis: 0.692).
+2. **Averaging seeds fixes most of it, and a newer method adds nothing.** With
+   20–30 averaged models the top-5 Jaccard reaches 0.94–1.00 at the same
+   PR-AUC. With the same number of models, a re-implementation of DASH
+   (Caraker et al., 2026) is not more stable than a plain seed ensemble on either
+   dataset and costs 2–13× more. On AMLworld it is also inadmissible because
+   PR-AUC drops.
+3. **Some rank positions cannot be stabilised.** On IEEE-CIS, two features tie
+   for 10th place (mean importance 0.0770 vs 0.0769), and no number of seeds
+   decides between them. The honest output is a ranking with uncertainty, so I
+   added simultaneous 90% **rank intervals** across seeds. Checked against 100
+   independent models, they covered the ranks of all top-30 features in 100%
+   (IEEE-CIS) and 97% (AMLworld) of replicates, and never marked a feature as "sure top-k" when it
+   was not.
+
+![Stability vs number of seeds](reports/figures/stability_vs_m.png)
+
+![Rank intervals](reports/figures/rank_intervals.png)
+
+**Limitations.**
+- All results come from the development split.
+- One model family (XGBoost with fixed hyperparameters).
+- DASH is my re-implementation, not the authors' code.
+- The idea of rank intervals for feature importance exists (Neuhof & Benjamini,
+  2024; Mogstad et al., 2024). What is new here is the source of variation
+  (retraining seeds in boosted trees) and the check of coverage on held-out
+  seeds.
+- The literature review and working notes in `reports/` are in Polish.
+
 ---
 
 ## Research design
@@ -153,6 +214,10 @@ dss_thesis_aml_shap/
 ├── docs/
 │   ├── KNOWN_ISSUES.md         Post-hoc audit: errors, limitations, gaps
 │   └── sprint2_methodology.md  Early design document (historical)
+├── shapstab/            Follow-up: frozen engine (engine/) and candidate methods (methods/)
+├── results/            Hash-chained ledger and per-run details of the follow-up
+├── reports/            Follow-up literature review, summary, figures (Polish text)
+├── tests/              Tests for the follow-up engine and methods
 ├── REPRODUCIBILITY.md
 └── requirements.txt
 ```
